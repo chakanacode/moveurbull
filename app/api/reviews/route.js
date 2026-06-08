@@ -1,11 +1,22 @@
+import { createClient } from '@supabase/supabase-js';
+import { NextResponse } from 'next/server';
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
 export async function GET() {
-  const PLACE_ID = "0x697e240a6fa662d5:0x3667e3c739a3fddc";
-  const API_KEY = process.env.GOOGLE_API_KEY;
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*')
+      .order('created_at', { ascending: false });
 
-  const url = `https://maps.googleapis.com/maps/api/place/details/json?cid=${PLACE_ID}&fields=reviews&key=${API_KEY}`;
+    if (error) throw error;
 
-  const res = await fetch(url);
-  const data = await res.json();
-
-  return Response.json(data.result?.reviews || []);
+    return NextResponse.json({ success: true, reviews: data });
+  } catch (err) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
 }
