@@ -1,0 +1,757 @@
+/* Reviews section — a mixed-size "featured / medium / medium / stacked
+   short" testimonial layout (one larger featured review, two medium
+   reviews, and a stack of 2-3 short ones, navigated together as a single
+   coordinated carousel) plus one compact aggregate rating panel in place
+   of the old two large Google/Thumbtack summary cards. Colors reference
+   the global brand tokens (var(--forest), var(--gold), var(--charcoal),
+   etc.) defined in app/globals.css's :root. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 56px 20px 60px;
+  width: 100%;
+}
+
+/* fillHeight mode (see ReviewCarousel.jsx's own `fillHeight` prop) — makes
+   this section, and the chain of flex/height-100% rules below it down to
+   .listContainer, actually fill whatever real space its parent gives it
+   (Homepage.module.css's .heroReviewsWrap, flex:1 inside the hero) instead
+   of topping out at a fixed, guessed pixel budget that was routinely
+   shorter than the real available space (dead space between the review
+   box and the gold strip below it, however much shorter the guess was). */
+.sectionFill {
+  height: 100%;
+}
+
+/* Embedded in the hero (see Homepage.jsx's `dark` prop) instead of living
+   in its own white/cream section further down the page — left-aligned
+   instead of centered (reads as "anchored to the corner" rather than
+   floating centered in the middle of the hero), tighter padding since
+   it's sharing the hero with the headline/bull above it instead of being
+   its own full section, and no padding at all since it sits flush against
+   both the headline above it and the gold strip below it. */
+.sectionDark {
+  align-items: flex-start;
+  padding: 0;
+  gap: 20px;
+}
+
+/* 760px, not the usual ~640px a centered text column gets elsewhere on
+   this page — at 640px "Don't Just Take Our Word for It." broke with
+   "It." stranded alone on its own line. A child's own max-width can't
+   exceed what its flex parent actually offers during shrink-to-fit
+   sizing, so this has to widen here, not just on .heading itself. */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Matches the rest of the page's section headings (Homepage.module.css's
+   .sectionHeading) — this used to be set in a different display font
+   (Anton/Archivo Black), which read as a mismatch against every other
+   heading on the page using the site's own Archivo family. */
+.heading {
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 900;
+  color: var(--forest);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(38, 51, 46, 0.7);
+  max-width: 480px;
+  margin: 0;
+}
+
+/* The one compact rating panel replacing the old two large floating
+   Google/Thumbtack cards — same card styling language as the testimonial
+   cards below it (white fill, hairline border, soft shadow) instead of
+   its own competing bold-gold-border treatment. */
+.ratingPanel {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: #ffffff;
+  /* Gold "casing" border, thick enough to read as a frame. No
+     border-bottom — this box sits flush on top of TrustBadges' own gold
+     strip (see Homepage.module.css's .heroRatingBottom), so a gold border
+     along that shared edge was redundant with (and visually fought) the
+     strip's own gold right underneath it. */
+  border: 9px solid var(--gold);
+  border-bottom: none;
+  /* Straight/square corners — reads better with this box bled flush
+     against the page's left edge and the gold strip below it (see
+     Homepage.module.css's .heroRatingBottom) than a rounded corner would,
+     which looked like a gap rather than a connection right at that flush
+     edge. */
+  border-radius: 0;
+  padding: 26px 40px;
+  /* No box-shadow — this box sits directly flush on the gold strip (not
+     plain page background), where a shadow read as a visible seam instead
+     of a subtle lift effect. */
+}
+
+.ratingMain {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ratingNumber {
+  font-size: 56px;
+  font-weight: 900;
+  color: var(--forest);
+  line-height: 1;
+}
+
+.ratingStarsCol {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ratingStars {
+  color: var(--gold);
+  font-size: 26px;
+  letter-spacing: 2px;
+}
+
+.ratingCount {
+  font-size: 15px;
+  color: rgba(38, 51, 46, 0.6);
+  white-space: nowrap;
+}
+
+.ratingDivider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(18, 63, 53, 0.12);
+}
+
+.ratingBreakdown {
+  display: flex;
+  gap: 22px;
+}
+
+.ratingSource {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ratingSourceLogo {
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+}
+
+.ratingSourceText {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--forest);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .ratingPanel {
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 24px;
+  }
+  .ratingDivider {
+    width: 100%;
+    height: 1px;
+  }
+}
+
+/* ===== Flat rating (TrustBadges' own gold bar — see ReviewCarousel.jsx's
+   `flatRating` prop) ===== */
+/* Strips the white/gold-bordered box down to bare text sitting directly
+   on the gold bar — .ratingPanel's own display:flex/align-items/gap are
+   kept (this is additive, applied alongside that class, not instead of
+   it), only the box chrome itself is removed. */
+.ratingPanelFlat {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* Smaller than the hero's own 56px .ratingNumber — this sits inline in a
+   slim bar next to three buttons, not alone in its own tall panel. */
+.ratingNumberFlat {
+  font-size: 38px;
+}
+
+/* Forest green, not the base .ratingStars' own gold — gold stars would
+   have almost no contrast against this bar's own gold background. */
+.ratingStarsFlat {
+  color: var(--forest);
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.ratingCountFlat {
+  color: rgba(18, 63, 53, 0.65);
+}
+
+/* ===== Hero review showcase (see ReviewCarousel.jsx's `showcase` prop
+   and its own ShowcaseCard component) ===== */
+/* 3 reviews side by side (applied to the SAME .listContainer white box
+   every other review layout in this file uses — see ShowcaseCard's own
+   comment), each its own compact column — stars, a short excerpt, the
+   name underneath — separated by a hairline divider. Replaces an
+   earlier single-review "spotlight" card per feedback wanting multiple
+   reviews visible at once, not one large one. */
+/* align-items:center, not :stretch — this class applies to the SAME
+   motion.div .listContainer already sets min-height:SHOWCASE_HEIGHT on
+   (via an inline style, see ReviewCarousel.jsx), so centering here
+   vertically centers the 3 cards within whatever extra room that floor
+   leaves above their own natural height, the same way
+   Homepage.module.css's own centering override handles the non-showcase
+   review layouts from outside this file. */
+/* Layout-stable hero showcase: every dimension here is fixed, so a page
+   of long reviews and a page of short ones occupy exactly the same box,
+   and the hero (and the bottom-anchored bull) never moves as pages fade.
+   --sc-card-h is the single source of truth; the viewport height is
+   derived from it (+ the row's shadow padding). */
+.showcaseViewport {
+  /* Overridable by the page (e.g. the homepage hero on short screens). */
+  --sc-card-h: var(--review-card-h, 176px);
+  height: calc(var(--sc-card-h) + 14px);
+  flex: 1;
+}
+
+/* Showcase pages only crossfade in place (one page at a time — the
+   AnimatePresence is mode="wait"), so nothing needs clipping: let the
+   cards' shadows fade out naturally instead of being cut off in a hard
+   line at the viewport's bottom edge (visible on the textured
+   background). Two classes to outrank .testimonialViewport below; the
+   row itself is unclipped in .listContainer.showcaseRow. */
+.testimonialViewport.showcaseViewport {
+  overflow: visible;
+}
+
+.showcaseRow {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  /* Room for the cards' own shadow inside .testimonialViewport's
+     overflow:hidden clip. */
+  padding: 2px 2px 12px;
+}
+
+/* .listContainer appears later in this file at equal specificity, so its
+   single white box would win — two classes here strip it back so the
+   three cards below each carry their own white surface instead. */
+.listContainer.showcaseRow {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  /* Card shadows fade out naturally (see .testimonialViewport.showcaseViewport). */
+  overflow: visible;
+}
+
+/* Fixed width (a third of the row, even on a short last page) and fixed
+   height — never sized by its own content. */
+.showcaseCard {
+  box-sizing: border-box;
+  /* --sc-per (2–5) cards per row, set by ReviewCarousel from the width. */
+  flex: 0 0 calc((100% - (var(--sc-per, 3) - 1) * 16px) / var(--sc-per, 3));
+  height: var(--sc-card-h);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--review-gap, 10px);
+  padding: var(--review-pad, 16px 20px 14px);
+  background: #ffffff;
+  border: 1px solid rgba(22, 59, 50, 0.06);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* Homepage intro: cards stay hidden until the 5.0 card and heading have
+   popped in, then pop up one after another (--pop-i = position in the
+   row). Cards that mount later (page changes) are already visible, so
+   only the first reveal animates. */
+@media (prefers-reduced-motion: no-preference) {
+  .showcaseCard {
+    transition:
+      opacity 0.4s ease,
+      transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+    transition-delay: calc(0.3s + var(--pop-i, 0) * 0.09s);
+  }
+  .showcaseCard.showcasePopHidden {
+    opacity: 0;
+    transform: translateY(16px) scale(0.86);
+  }
+}
+
+/* Big gold stars (per request). Same row height as the name, so the card
+   doesn't grow; the name and stars share one centered baseline row. */
+.showcaseStars {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--gold);
+  font-size: clamp(20px, 1.25vw, 24px);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+/* Fixed 4-line text area: always exactly 4 lines tall, clamped with an
+   ellipsis past that — short reviews leave the space, long ones never
+   grow the card. */
+.showcaseQuote {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: var(--review-lh, 1.5);
+  height: calc(var(--review-lines, 4) * var(--review-lh, 1.5) * 1em);
+  font-style: normal;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: var(--review-lines, 4);
+  line-clamp: var(--review-lines, 4);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* margin-top:auto pins every name to its card's bottom edge, so names
+   line up across all three cards regardless of quote length. */
+/* Footer row pinned to the card's bottom edge: name left, stars right,
+   so both line up across all three cards regardless of quote length. */
+.showcaseFooter {
+  margin-top: auto;
+  padding-top: var(--review-foot-pt, 10px);
+  border-top: 1px solid var(--hairline);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.showcaseName {
+  min-width: 0;
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Below this width three narrow columns leave barely any room per
+   excerpt — stacked instead, each one full-width with a horizontal
+   divider (a border-bottom, not the desktop row's border-right) between
+   cards instead. */
+@media (max-width: 760px) {
+  /* Stacked on phones — still fixed: 3 fixed-height cards + 2 gaps. */
+  .showcaseViewport {
+    height: calc(var(--sc-card-h) * var(--sc-per, 3) + (var(--sc-per, 3) - 1) * 12px + 14px);
+  }
+  .showcaseRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .showcaseCard {
+    flex: 0 0 var(--sc-card-h);
+    width: 100%;
+  }
+}
+
+/* ===== Dedicated reviews section grid (see ReviewCarousel.jsx's `grid`
+   prop and its own GridReviewCard component) ===== */
+/* auto-fit/minmax, not a fixed column count — lands on 3 columns at this
+   section's own ~1100px max-width (Homepage.module.css's .sectionInner),
+   2 on a tablet-width viewport, 1 on mobile, all from one rule instead
+   of a column-count override at every breakpoint. 260px is narrow enough
+   that 3 columns still fit comfortably inside .sectionInner's own
+   max-width with its gap, wide enough that a card's full (untruncated)
+   quote doesn't wrap into an unreasonably tall column. */
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+/* An independent card (border + radius + shadow), not a row sharing
+   dividers with its neighbors the way .showcaseCard does — a responsive
+   GRID (cards can end up anywhere relative to each other depending on
+   viewport width) has no stable "neighbor" to share a divider edge with
+   the way a fixed 3-across FLEX row does. */
+.gridCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(18, 63, 53, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(18, 63, 53, 0.06);
+  padding: 22px 24px;
+}
+
+/* No line-clamp at all — see GridReviewCard's own comment on why this
+   section's whole point is the FULL text, unlike .showcaseQuote's own
+   defensive (but present) clamp. */
+.gridCardQuote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  font-style: italic;
+  font-weight: 500;
+  color: #1c2622;
+}
+
+.gridCardName {
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--forest);
+}
+
+/* ===================== TESTIMONIAL LAYOUT ===================== */
+
+.testimonialWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  max-width: 1330px;
+}
+
+/* fillHeight mode (see .sectionFill above) — flex:1 fills .section's own
+   now-100%-tall height instead of sizing to the arrows' natural height.
+   Deliberately NOT align-items:stretch here — that would also stretch the
+   arrow buttons' own cross-axis alignment, and since .arrow has a fixed
+   width/height that can't actually grow to fill it, the result wasn't a
+   taller arrow but a top-aligned one instead of vertically centered
+   (confirmed live) — .testimonialViewportFill's own align-self:stretch
+   below reaches the exact same end result (the viewport stretching to
+   match this row's full height) without touching how the arrows, which
+   never opted into stretching at all, align themselves. */
+.testimonialWrapFill {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Clips the fade/slide transition between pages (see .listContainer's
+   AnimatePresence in ReviewCarousel.jsx) — not a scroll track, the list
+   itself is swapped out page to page rather than scrolled past. */
+.testimonialViewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* fillHeight mode — height:100% of .testimonialWrapFill's own (stretched)
+   height, the real available space this whole chain exists to fill.
+   align-self:stretch (not the row's own align-items, see
+   .testimonialWrapFill's comment) is what actually makes that height:100%
+   meaningful — .testimonialWrap's own align-items:center (unchanged, see
+   above) would otherwise size this to its own content's natural height
+   and center it within the row instead. display:flex;flex-direction:
+   column is what lets .listContainerFill's own margin-top:auto below push
+   itself down to the bottom of this full height — a flex item's auto
+   margin only absorbs leftover space along a flex column's own main axis. */
+.testimonialViewportFill {
+  align-self: stretch;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The single white container every review row lives inside — no
+   individual per-review cards/boxes, just one rounded box with a hairline
+   divider between rows (see .reviewRow). text-align:left overrides the
+   `.heroContentColumn` mobile rule (see Homepage.module.css) that
+   otherwise centers everything in the hero's content column below 900px
+   — that rule is meant for the headline/benefits list above this, not a
+   left-to-right review list. */
+.listContainer {
+  background: #ffffff;
+  border: 1px solid rgba(18, 63, 53, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(18, 63, 53, 0.07);
+  overflow: hidden;
+  text-align: left;
+}
+
+/* fillHeight mode, visible page only (not the hidden measurer, which stays
+   auto-height — see ReviewCarousel.jsx's own comment on why).
+   Deliberately NOT height:100% (tried that first, both with
+   justify-content:flex-end and :space-between) — stretching the box
+   itself to the full available height meant something had to absorb
+   whatever space the current page's rows didn't fill, and every option
+   for where to put that leftover space read as a problem: flex-end
+   clumped it into one empty block above the rows, space-between spread it
+   out as big gaps between individual rows on short pages ("not
+   compact") — either way the visible WHITE BOX itself still had empty
+   room baked into it. Letting this stay its own natural/compact
+   content-driven height instead, with the rows packed tight the way
+   .reviewRow's own styling always intended, and margin-top:auto (reaching
+   up to .testimonialViewportFill's own flex-column, full-height parent)
+   pushing this whole compact block down to sit flush against the bottom
+   — any leftover space on a short page shows as the hero's own plain
+   background above a compact card instead of as empty room inside a
+   stretched one. */
+.listContainerFill {
+  margin-top: auto;
+}
+
+/* Below 900px, Homepage.module.css's .heroInner stacks the hero's two
+   columns instead of stretching them to match each other (see its own
+   comment), so there's no real bottom-of-hero position left for
+   margin-top:auto above to push this box flush against — it just needs a
+   reasonable minimum height instead, same as the non-fillHeight page
+   sections always get via their own inline minHeight (see
+   ReviewCarousel.jsx's `pageHeight`/PAGE_HEIGHT_NARROW). A plain media
+   query here (rather than a JS matchMedia check) applies from the very
+   first frame with no post-paint timing gap, which a JS-state version of
+   this same floor used to have — confirmed live as the cause of the box
+   briefly rendering oversized then shrinking back down on every load. */
+@media (max-width: 900px) {
+  .listContainerFill {
+    min-height: 300px;
+  }
+}
+
+/* A narrow left column (name above stars — see .reviewHead) and the full
+   review text to its right, in two fixed-width-left/flexible-right
+   columns via grid-template-areas — a fixed left column width (not each
+   row's own content width) is what keeps every row's name/stars aligned
+   with the row above and below it, and stacking the stars under the name
+   instead of beside it leaves the text column as wide as possible, so a
+   long review needs fewer wrapped lines (and therefore less page height)
+   than it would sharing that column width with a side-by-side stars
+   column. Same shape at every width, including mobile (see the
+   max-width:640px block below, which only narrows the columns). */
+/* border-bottom gold (was a near-invisible rgba(18,63,53,0.08) hairline)
+   and thicker — per feedback, a real visible divider "bar" between each
+   review instead of a subtle line that read as barely-there against the
+   white background. */
+.reviewRow {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  grid-template-areas: "head text";
+  align-items: start;
+  column-gap: 18px;
+  padding: 18px 22px;
+  border-bottom: 3px solid var(--gold);
+}
+
+.reviewRow:last-child {
+  border-bottom: none;
+}
+
+.reviewHead {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.reviewName {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--forest);
+  overflow-wrap: break-word;
+}
+
+/* Bigger and a shade brighter than the surrounding gold, plus a soft glow
+   — per feedback the previous 15px size read as an afterthought next to
+   the name above it instead of the row's own visual anchor. */
+.reviewStars {
+  color: #eab62f;
+  font-size: 21px;
+  letter-spacing: 2px;
+  text-shadow: 0 1px 3px rgba(213, 170, 76, 0.45);
+}
+
+/* Never clamped/truncated — every full review is always shown in full.
+   Free to wrap onto multiple lines within its own column whenever a
+   review doesn't fit on one line at the row's current width. Bigger,
+   roomier, and a touch darker than the rest of this file's early drafts
+   — per feedback the previous 13.5px/1.55 size read as cramped next to
+   the name/stars. */
+.reviewText {
+  grid-area: text;
+  margin: 0;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 500;
+  color: #1c2622;
+}
+
+/* Below 640px the left column's width would leave very little room for
+   the text to wrap into (a narrow phone viewport minus that column is
+   already tight), so mobile keeps the fuller-width shape instead: name +
+   stars share one line (.reviewHead becomes a real flex row), with the
+   text wrapping at the row's FULL width on the line underneath. */
+@media (max-width: 640px) {
+  .reviewRow {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "head"
+      "text";
+    row-gap: 6px;
+    padding: 14px 18px;
+  }
+  .reviewHead {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+}
+
+
+/* White circle with a hairline/gold border and a forest-green icon — reads
+   as a minimal, understated control against the dark hero. */
+.arrow {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(213, 170, 76, 0.5);
+  background: #ffffff;
+  color: var(--forest);
+  box-shadow: 0 4px 12px rgba(18, 63, 53, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #ffffff;
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .arrow {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  width: 100%;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(18, 63, 53, 0.18);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.dotDark {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.dot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.dotActive {
+  background: var(--gold);
+  transform: scale(1.2);
+}
+
+.ctaRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ctaRowDark {
+  align-items: flex-start;
+}
+
+.leaveReviewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  color: var(--forest);
+  font-weight: 800;
+  font-size: 15px;
+  padding: 14px 32px;
+  border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(213, 170, 76, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leaveReviewBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(213, 170, 76, 0.38);
+}
+
+.leaveReviewBtn:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .dot,
+  .leaveReviewBtn {
+    transition: none;
+  }
+}
+

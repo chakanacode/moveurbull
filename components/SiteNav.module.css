@@ -1,0 +1,296 @@
+/* Sticky top nav, mounted directly above the hero. Relies on the CSS
+   custom properties defined at :root (app/globals.css) for the brand
+   palette.
+
+   top is Header.js's own constant HEADER_FINAL_HEIGHT (90px on the
+   homepage, matching the SETTLED wordmark, not the taller bulls — those
+   bleed past Header's own box via overflow:visible instead of this bar
+   needing to reserve extra space for them, see that file's own comment).
+   Header no longer resizes its box after mount, so this bar can simply
+   stick flush below that fixed height instead of live-measuring Header's
+   DOM. If HEADER_FINAL_HEIGHT ever changes in Header.js, update this to
+   match. */
+.navSticky {
+  position: sticky;
+  /* 91px = Header.js's HEADER_FINAL_HEIGHT (90) + its wrapper's 1px gold
+     top trim — the banner's real height. Must match exactly, or the bar
+     jumps by the difference the moment the page scrolls. */
+  top: 91px;
+  z-index: 500;
+  width: 100%;
+}
+
+.nav {
+  overflow: hidden;
+  /* Was gold — moved down to TrustBadges' own strip instead (see its
+     own background comment), per feedback. White here instead, matching
+     the original "clean white nav" brief this had before gold was tried. */
+  background: var(--white, #ffffff);
+  /* border-bottom removed per feedback — with Header.js's own banner also
+     white now, that hairline just read as a stray line across an
+     otherwise plain white band instead of a meaningful section boundary. */
+  transition: box-shadow 0.2s ease;
+}
+
+/* Desktop: the bar itself is forest green; a white .sheet covers it
+   full width during the header intro (the bulls stand on it), then once
+   the intro is done (.navSettled) the sheet's sides slide inward via
+   clip-path until it matches .tab exactly — the white corners tuck into
+   the lip. --sheet-l/--sheet-r are the tab's measured insets (SiteNav.jsx).
+   Mobile keeps the plain white bar (see the 860px block below). */
+.nav {
+  position: relative;
+  transition: box-shadow 0.2s ease;
+}
+
+.sheet {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  /* Floats over the hero instead of taking up its own strip (zero layout
+     height — the bar still paints at full height below this point), and
+     its sides are TRANSPARENT: once the intro is done only the white tab
+     is solid, so scrolled content shows through the sides instead of
+     being covered, and clicks pass through them too. Homepage's .hero
+     adds the bar's height back as top padding so nothing shifts. */
+  .navSticky {
+    height: 0;
+  }
+  .nav {
+    background: transparent;
+    pointer-events: none;
+    /* Lets .sheet hang below the bar (see below). */
+    overflow: visible;
+  }
+  .tab {
+    pointer-events: auto;
+  }
+  .sheet {
+    display: block;
+    position: absolute;
+    /* Hangs 4px below the bar during the intro so the header bulls'
+       feet land INSIDE the white (~1px above its edge), standing in it
+       rather than on a line cutting across their feet. */
+    inset: 0 0 -4px 0;
+    background: #ffffff;
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+    transition: clip-path 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .navSettled .sheet {
+    /* bottom inset 4px trims the intro overhang so the settled tab ends
+       exactly at the bar's bottom, matching .tab. */
+    clip-path: inset(0 var(--sheet-r, 0px) 4px var(--sheet-l, 0px) round 0 0 28px 28px);
+  }
+}
+
+.navScrolled {
+  box-shadow: 0 2px 16px rgba(18, 63, 53, 0.1);
+}
+
+/* No full-width shadow on desktop — the bar's sides are see-through, so a
+   shadow there would just draw a stray line across the page. */
+@media (min-width: 861px) {
+  .navScrolled {
+    box-shadow: none;
+  }
+}
+
+/* The clip-path-gated reveal wrapper — see SiteNav.jsx's own comment on
+   why this is a separate element from .nav (which always paints its
+   white background) rather than the clip-path target itself. */
+.revealWrap {
+  display: block;
+}
+
+/* A normal pill button again (not the full-height/full-corner block from
+   before — that didn't read well), sitting inset in .inner like the nav
+   links/contact bubble below instead of flush against .nav's own edges. */
+
+
+
+/* Three-track grid (not flex) so the center column (nav links) stays truly
+   centered on the bar regardless of how wide the book button and contact
+   bubble end up being — the two 1fr tracks always absorb the remaining
+   space equally. Everything inside reads as its own pill/bubble, matching
+   .bookBtn's treatment, rather than plain text sitting on the gold. */
+.inner {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* 16px (not 10px) keeps the bar the same height it had with the old
+     two-line contact bubble, so the header bulls' feet land exactly on
+     the white/green line during the intro instead of hanging below it. */
+  padding: 16px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.links {
+  grid-column: 2;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.link {
+  background: var(--sage, #dce9df);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--forest, #104b3d);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.link:hover {
+  background: rgba(18, 63, 53, 0.14);
+}
+
+
+.contactItem {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--forest, #104b3d);
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.contactItem:hover {
+  opacity: 0.7;
+}
+
+.menuToggle {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.menuBar {
+  height: 2px;
+  width: 100%;
+  background: var(--forest, #104b3d);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.menuBarOpenTop {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menuBarOpenHide {
+  opacity: 0;
+}
+
+.menuBarOpenBottom {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobilePanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 24px 20px;
+  border-top: 1px solid rgba(18, 63, 53, 0.15);
+}
+
+.mobileLink {
+  padding: 12px 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--forest, #104b3d);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 63, 53, 0.12);
+}
+
+.mobileContactRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(18, 63, 53, 0.12);
+}
+
+.mobileBookBtn {
+  margin-top: 12px;
+  background: var(--forest, #104b3d);
+  color: #ffffff;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .inner {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 16px;
+  }
+  .tab {
+    display: none;
+  }
+  .menuToggle {
+    display: flex;
+  }
+}
+
+/* White tab hanging from the logo area, around the four links. Spans the
+   bar's full height (negative margins cancel .inner's 16px padding) with
+   rounded bottom corners; ::before/::after are concave "shoulders" that
+   flare the tab's top into the white header above. While the bar is
+   still white (during the intro) all of this is white-on-white, so it
+   only becomes visible once .navSettled turns the sides green. */
+.tab {
+  grid-column: 2;
+  justify-self: center;
+  position: relative;
+  background: #ffffff;
+  margin: -16px 0;
+  padding: 16px 26px 18px;
+  border-radius: 0 0 28px 28px;
+}
+
+.tab::before,
+.tab::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+/* Shoulders fade in only as the sheet finishes tucking into the tab. */
+.navSettled .tab::before,
+.navSettled .tab::after {
+  opacity: 1;
+  transition-delay: 0.5s;
+}
+
+.tab::before {
+  left: -22px;
+  background: radial-gradient(circle at 0 100%, transparent 21.5px, #ffffff 22px);
+}
+
+.tab::after {
+  right: -22px;
+  background: radial-gradient(circle at 100% 100%, transparent 21.5px, #ffffff 22px);
+}

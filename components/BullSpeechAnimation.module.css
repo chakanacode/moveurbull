@@ -1,0 +1,163 @@
+/* components/BullSpeechAnimation.module.css
+   Overlay only — no positioning assumptions about the parent grid. The
+   parent is expected to give this component's root a box that already
+   matches bull.png's own aspect ratio (612:408); everything here just fills
+   that box and plots coordinates in the image's own pixel space via the SVG
+   viewBox. See BullSpeechAnimation.jsx for the coordinate constants. */
+
+.wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Bubbles/cloud are plotted partly outside the 0-612/0-408 viewBox (out to
+     the left, over the open background past the bull) — without this they'd
+     be clipped at the SVG's own box edge, which defaults to hidden. */
+  overflow: visible;
+}
+
+.cloudButtonAnchor,
+.bubbleTextAnchor {
+  position: absolute;
+  /* left/top set inline per-instance (from the same viewBox coordinates as
+     the cloud in the SVG above); this just centers the element on that
+     point instead of anchoring its top-left corner to it. */
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Holds the "Moving?" dual-tone stack now (moved in from the free-floating
+   left-side box — see BullSpeechAnimation.jsx), so it needs the same
+   centered-column layout and gap .cloudTextStack used to have, but no
+   background/border/padding of its own: it sits directly inside the white
+   cloud bubble now, which already provides that "box" look. */
+.bubbleTextStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px; /* was 16px */
+  width: 100%;
+}
+
+.bubbleTextAnchor {
+  /* Was min(620px, 50vw) — scaled down 25% (to min(465px, 37.5vw)) along
+     with the whole hero row/bubble shape, per feedback. The bull himself
+     later grew ~15% again (BullSpeechAnimation.jsx's CLOUD_X etc.), but the
+     cloud bubble's own screen size/position was deliberately kept canceled
+     out to its pre-growth value (see that file's comment) — so this stayed
+     at the same width as it was before that change too. Narrowed again
+     (×250/278 ≈ 0.9) per feedback ("slightly less wide") matching
+     BOX_HALF_W's own reduction in that file, so the text keeps fitting the
+     now-narrower bubble outline instead of overflowing past it. */
+  width: min(393px, 31.7vw);
+}
+
+.cloudButtonAnchor {
+  /* Was min(254px, 20.9vw), then widened to min(360px, 29vw) per feedback
+     ("bigger") — that overshot badly, poking out past the cloud's outline
+     on the sides AND bottom (the cloud narrows well below its own widest
+     point, which is where the button sat). Pulled in to min(230px, 18.5vw)
+     to fit, then per follow-up feedback ("higher and bigger") moved up
+     (see buttonTopPct in BullSpeechAnimation.jsx) into a wider band of the
+     cloud instead of just shrinking further in place — that band measured
+     ~330px of local width at this button's new bottom edge (the narrowest
+     point along its height), so this is sized with a safe margin under
+     that, not the first attempt's blind guess. */
+  width: min(270px, 22vw);
+  pointer-events: auto;
+}
+
+/* Dual-tone stack — bold black headline, a rounded gold divider bar, then
+   a lighter italic gold subtext — per the reference screenshot ("Moving?"
+   / "leave ur bull to us"). Used from .bubbleTextStack now (moved inside
+   the cloud bubble); the beige free-floating box version of this
+   (.cloudTextStack) and the single-line fallback (.cloudText) it replaced
+   are both gone now that nothing references them. */
+.cloudHeadline {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-weight: 900;
+  font-style: normal;
+  /* Scaled down 25% (was clamp(52px, 6.8vw, 80px)) along with the bubble
+     itself shrinking — see .bubbleTextAnchor's comment above. */
+  font-size: clamp(39px, 5.1vw, 60px);
+  line-height: 1;
+  /* Back to solid black per explicit feedback (overriding my earlier
+     cream swap — the user's own reference shows black reading fine
+     against this same dark hero background). A light stroke/shadow is
+     added for extra definition/"pop" rather than changing the fill color. */
+  color: #000000;
+  -webkit-text-stroke: 1px #000000;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* One underline per line now (was a single shared divider between the two)
+   — green under the black headline, black under the green subtext, per
+   feedback/reference. */
+.cloudDividerGreen {
+  width: 82%;
+  height: 12px; /* was 16px */
+  border-radius: 999px;
+  /* Gold now, per feedback — was the bull-cap teal (#66af9c) before this. */
+  background: #d9a62e;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.cloudDividerBlack {
+  width: 82%;
+  height: 8px; /* was 10px */
+  border-radius: 999px;
+  background: #000000;
+}
+
+.cloudSubtext {
+  margin: 0;
+  font-family: var(--font-playfair), Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-style: italic;
+  /* Was clamp(40px, 5.2vw, 60px) — scaled down 25% with the rest of this
+     stack, same reasoning as .cloudHeadline above. */
+  font-size: clamp(30px, 3.9vw, 45px);
+  line-height: 1.1;
+  /* Gold now, same as .cloudDividerGreen above, per feedback. */
+  color: #d9a62e;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.cloudButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: linear-gradient(180deg, #f0c94a, #d9a62e);
+  color: #12261d;
+  font-family: 'Anton', 'Archivo Black', sans-serif;
+  /* Was clamp(9px, 0.85vw, 12px), bumped to clamp(16px, 1.6vw, 20px) per
+     feedback ("bigger") — that was part of what pushed the button past the
+     cloud's outline, so it came back down to clamp(11px, 1.1vw, 14px), and
+     now up a little again per follow-up feedback now that the button has
+     more room (moved into a wider band of the cloud — see .cloudButtonAnchor
+     above). */
+  font-size: clamp(13px, 1.3vw, 16px);
+  letter-spacing: 0.03em;
+  -webkit-text-stroke: 0.4px #12261d;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  border: none;
+  border-radius: 999px;
+  padding: 11px 15px; /* was 9px 13px, 14px 18px, 8px 12px, 11px 16px before that */
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(217, 166, 46, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cloudButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(217, 166, 46, 0.5);
+}

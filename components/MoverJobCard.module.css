@@ -1,0 +1,257 @@
+/* One consistent card used across every job list on the mover dashboard
+   (available / pending / scheduled / in progress / completed). Layout:
+   top = identifier + status badge, locations block, meta grid (date/time/
+   duration/crew), notes (when present), earnings, then status-specific
+   actions supplied by the caller via children. */
+.card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 43, 31, 0.1);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(11, 43, 31, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dimmed {
+  opacity: 0.85;
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #12261d;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.statusBadge {
+  flex-shrink: 0;
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.toneAvailable {
+  background: rgba(63, 126, 166, 0.12);
+  color: #2b5d7a;
+  border: 1px solid rgba(63, 126, 166, 0.35);
+}
+
+.tonePending {
+  background: rgba(217, 166, 46, 0.15);
+  color: #8a6417;
+  border: 1px solid rgba(217, 166, 46, 0.45);
+}
+
+.toneScheduled {
+  background: rgba(30, 126, 52, 0.12);
+  color: #1e7e34;
+  border: 1px solid rgba(30, 126, 52, 0.35);
+}
+
+.toneActive {
+  background: #d9a62e;
+  color: #12261d;
+  border: 1px solid #d9a62e;
+}
+
+.toneCompleted {
+  background: rgba(18, 38, 29, 0.08);
+  color: rgba(18, 38, 29, 0.6);
+  border: 1px solid rgba(18, 38, 29, 0.15);
+}
+
+/* ---- Locations ---- */
+.locations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(11, 43, 31, 0.03);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.locationRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.locationIcon {
+  flex-shrink: 0;
+  color: #d9a62e;
+}
+
+.locationText {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #12261d;
+  overflow-wrap: anywhere;
+}
+
+.locationTextMuted {
+  color: rgba(18, 38, 29, 0.45);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.locationActions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.iconBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid rgba(11, 43, 31, 0.15);
+  background: #ffffff;
+  color: #12261d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.iconBtn:hover {
+  background: rgba(11, 43, 31, 0.06);
+}
+
+.iconBtn:focus-visible {
+  outline: 2px solid #d9a62e;
+  outline-offset: 2px;
+}
+
+/* ---- Meta grid ---- */
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(11, 43, 31, 0.08);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.metaLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: rgba(18, 38, 29, 0.5);
+}
+
+.metaValue {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #12261d;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Notes ---- */
+.notes {
+  display: flex;
+  gap: 8px;
+  background: rgba(217, 166, 46, 0.08);
+  border-left: 3px solid #d9a62e;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.notesIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #8a6417;
+}
+
+.notesText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #3a3226;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ---- Earnings ---- */
+.earnings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(30, 126, 52, 0.06);
+  border: 1px solid rgba(30, 126, 52, 0.15);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.earningsLabel {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: rgba(18, 38, 29, 0.55);
+}
+
+.earningsCalc {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e7e34;
+}
+
+.earningsCalc strong {
+  font-size: 17px;
+}
+
+.earningsTips {
+  font-size: 11px;
+  color: rgba(18, 38, 29, 0.5);
+}
+
+/* ---- Actions (status-specific, supplied via children) ---- */
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .meta {
+    grid-template-columns: 1fr 1fr;
+  }
+  .topRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}

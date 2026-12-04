@@ -1,8 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f3d2e;
+  /* Brand palette — global tokens every CSS module references.
+     Final palette (Dec 2026): forest green #104B3D, dark emerald
+     #0B3D32, muted gold #D5AA4C (used sparingly — borders, stars, key
+     actions), warm ivory #F6F3E9, soft sage #DCE8DE; secondary green
+     #17634D and primary text #163B32 from the previous pass. */
+  --forest: #104b3d;
+  --forest-2: #17634d;
+  --forest-dark: #0b3d32; /* dark emerald */
+  --emerald: #17634d;
+  --teal: #43c6c6;
+  --gold: #d5aa4c;
+  --gold-light: #e2c07a;
+  --cream: #f6f3e9;
+  --sage: #dce8de;
+  --white: #ffffff;
+  --charcoal: #163b32;
+  --hairline: rgba(22, 59, 50, 0.1);
+  --text-primary: #163b32;
+  --text-secondary: #5a6e66;
+  /* One radius scale: small controls, buttons, cards/panels, pills. */
+  --radius-sm: 8px;
+  --radius-btn: 12px;
+  --radius-md: 16px;
+  --radius-card: 16px;
+  --radius-lg: 24px;
+  /* Soft, layered shadows tinted with the text green (not black). */
+  --shadow-sm: 0 1px 2px rgba(22, 59, 50, 0.06), 0 2px 8px rgba(22, 59, 50, 0.05);
+  --shadow-md: 0 1px 2px rgba(22, 59, 50, 0.05), 0 8px 24px rgba(22, 59, 50, 0.08);
+  --shadow-lg: 0 2px 6px rgba(22, 59, 50, 0.06), 0 18px 40px rgba(22, 59, 50, 0.12);
+
+  --background: var(--forest-dark); /* so pages without their own background (like /book) match the homepage exactly */
   --foreground: #171717;
+}
+
+html {
+  /* Without this, the vertical scrollbar only appears once the page
+     actually grows past one viewport tall — e.g. the instant the "How We
+     Move" info box opens on the homepage. Appearing/disappearing shrinks/
+     grows the usable viewport WIDTH by the scrollbar's own width, which
+     shifts anything horizontally centered (the bull) sideways in sync with
+     that — not a bug in the bull's own centering logic, the viewport itself
+     was changing width under it. Reserving the gutter always means that
+     width never changes, whether or not a scrollbar is actually needed/
+     painted at the moment. */
+  scrollbar-gutter: stable;
 }
 
 @theme inline {
@@ -12,15 +55,26 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  /* Without an explicit cursor, the browser shows a text-select I-beam over
+     any plain text (headings, labels, paragraphs) — which is most of this
+     site. Buttons/links already set their own cursor:pointer explicitly
+     (those are unaffected, explicit always wins over inherited), so this
+     only removes the I-beam flicking in and out over everything else as
+     the mouse moves around. Real text inputs get it back right below, since
+     an I-beam there is correct/expected. */
+  cursor: default;
+}
+
+input,
+textarea,
+[contenteditable] {
+  cursor: text;
+}
+
+select {
+  cursor: pointer;
 }

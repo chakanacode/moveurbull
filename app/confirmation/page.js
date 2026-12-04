@@ -1,52 +1,37 @@
-"use client";
-
-import { useSearchParams } from "next/navigation";
+// /confirmation — a Server Component (no "use client").
+//
+// The URL-driven details live in <ConfirmationContent>, the only component
+// that calls useSearchParams(). It's wrapped in <Suspense> here, so Next.js
+// can still prerender this page: the static HTML carries the branded
+// loading fallback below, and the details render once the browser has the
+// URL. Without the boundary, `next build` fails with "useSearchParams()
+// should be wrapped in a suspense boundary at page /confirmation".
+import { Suspense } from "react";
 import Image from "next/image";
+import ConfirmationContent from "./ConfirmationContent";
+import styles from "./confirmation.module.css";
 
-export default function Confirmation() {
-  const params = useSearchParams();
+export const metadata = {
+  title: "Booking Confirmed | MoveUrBull",
+};
 
-  const address = params.get("address");
-  const date = params.get("date");
-  const time = params.get("time");
-  const price = params.get("price");
-
+// Branded loading state (also what the prerendered HTML shows).
+function ConfirmationLoading() {
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "#F7F7F7",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center"
-    }}>
-      <div style={{
-        background: "white",
-        padding: 30,
-        borderRadius: 16,
-        maxWidth: 500,
-        width: "100%",
-        boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
-        textAlign: "center"
-      }}>
-
-        <Image src="/logo.png" width={100} height={100} alt="logo" />
-
-        <h1 style={{ color: "#0F3D2E" }}>
-          Booking Confirmed 🎉
-        </h1>
-
-        <p style={{ marginBottom: 20 }}>
-          Your movers are being scheduled.
-        </p>
-
-        <div style={{ textAlign: "left", marginTop: 20 }}>
-          <p><strong>Address:</strong> {address}</p>
-          <p><strong>Date:</strong> {date}</p>
-          <p><strong>Time:</strong> {time}</p>
-          <p><strong>Total:</strong> ${price}</p>
-        </div>
-
-      </div>
+    <div className={styles.card} role="status" aria-live="polite">
+      <Image src="/logo.png" width={84} height={84} alt="MoveUrBull" className={styles.logo} priority />
+      <span className={styles.spinner} aria-hidden="true" />
+      <p className={styles.loadingText}>Loading your booking details…</p>
     </div>
+  );
+}
+
+export default function ConfirmationPage() {
+  return (
+    <main className={styles.page}>
+      <Suspense fallback={<ConfirmationLoading />}>
+        <ConfirmationContent />
+      </Suspense>
+    </main>
   );
 }

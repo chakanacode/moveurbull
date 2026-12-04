@@ -1,0 +1,566 @@
+/* How We Move: heading, four step cards on a gold rail, closing line. */
+.journey {
+  --j-green: var(--forest);
+  --j-gold: var(--gold);
+  --j-gold-deep: #9c7116;
+  color: var(--j-green);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+/* Small uppercase eyebrow over the heading. Deep gold (not the bright
+   accent gold) so the small text stays readable on cream. */
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--j-gold-deep);
+}
+
+/* Short gold accent rule under the heading. */
+.headAccent {
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 10px 0 0;
+  border-radius: 2px;
+  background: var(--j-gold);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Horizontal layout (How We Move section) ---------- */
+.horizontal {
+  --step-gap: clamp(14px, 1.2vw, 22px);
+  --marker: 52px;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* Editorial heading: no box, forest type on the cream background. */
+.horizontal .headBox {
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.horizontal .eyebrow {
+  margin-bottom: 8px;
+  font-size: clamp(13px, 3.4vw, 16px);
+}
+
+/* Phones/tablets: as large as fits on one line (the heading is ~10.5x
+   its font size wide). */
+.horizontal .heading {
+  color: var(--j-green);
+  font-size: clamp(28px, 8.2vw, 56px);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.horizontal .headAccent {
+  width: 56px;
+  margin: 12px auto 0;
+}
+
+.horizontal .sub {
+  margin: 14px 0 0;
+  font-size: clamp(16px, 4.2vw, 19px);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Desktop: sized to the screen height so the whole heading block still
+   shows on the opening screen under the reviews. */
+@media (min-width: 901px) {
+  .horizontal .eyebrow {
+    margin-bottom: clamp(4px, 0.8vh, 10px);
+    font-size: clamp(12px, min(1.15vw, 1.75vh), 18px);
+    line-height: 1;
+  }
+  .horizontal .heading {
+    font-size: clamp(28px, min(3.9vw, 6vh), 64px);
+    line-height: 0.98;
+  }
+  .horizontal .headAccent {
+    margin-top: clamp(6px, 1vh, 12px);
+  }
+  .horizontal .sub {
+    margin-top: clamp(6px, 1.1vh, 14px);
+    font-size: clamp(14px, min(1.1vw, 2vh), 20px);
+    line-height: 1.3;
+  }
+}
+
+/* Shorter laptop screens: a touch smaller so the block still fits. */
+@media (min-width: 901px) and (max-height: 860px) {
+  .horizontal .heading {
+    font-size: clamp(28px, min(3.9vw, 5.4vh), 64px);
+  }
+  .horizontal .headAccent {
+    margin-top: 5px;
+  }
+  .horizontal .sub {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+}
+
+/* Very short laptop screens: a little tighter again. */
+@media (min-width: 901px) and (max-height: 700px) {
+  .horizontal .eyebrow {
+    margin-bottom: 3px;
+  }
+  .horizontal .heading {
+    font-size: clamp(28px, min(3.9vw, 5vh), 64px);
+  }
+  .horizontal .sub {
+    margin-top: 3px;
+    font-size: 13.5px;
+  }
+}
+
+/* ---- Steps ----
+   Four equal cards in a row. One thin gold rail runs along their top
+   edges (the progression); each step's icon badge sits on it, half above
+   its card. */
+.horizontal .steps {
+  --card-px: clamp(18px, 1.5vw, 28px);
+  --fs: clamp(15px, 0.9vw, 17px);
+  --row-gap: var(--step-gap);
+  list-style: none;
+  margin: clamp(24px, 2.2vw, 36px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--row-gap) var(--step-gap);
+}
+
+.horizontal .step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Rail segment: this card's top edge plus the gap to the next card; the
+   two ends stop where the outer cards' rounded corners begin. */
+.horizontal .step::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--marker) / 2 - 0.75px);
+  left: 0;
+  right: calc(-1 * var(--step-gap));
+  height: 1.5px;
+  background: rgba(213, 170, 76, 0.85);
+}
+
+.horizontal .step:first-child::before {
+  left: var(--radius-card);
+}
+
+.horizontal .step:last-child::before {
+  right: var(--radius-card);
+}
+
+/* Forest badge, thin gold ring, gold icon. */
+.horizontal .marker {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--marker);
+  height: var(--marker);
+  flex-shrink: 0;
+  margin-bottom: calc(var(--marker) / -2);
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--j-gold);
+  border: 1.5px solid var(--j-gold);
+  box-shadow: 0 6px 14px rgba(11, 61, 50, 0.16);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.horizontal .marker svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* White card: hairline border, soft shadow, room at the top for the
+   badge. The label sits at the bottom, so labels line up across cards. */
+.horizontal .body {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: calc(var(--marker) / 2 + 14px) var(--card-px) 20px;
+  background: #ffffff;
+  border: 1px solid rgba(22, 59, 50, 0.07);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Hover: deeper shadow, the badge lifts with a soft gold glow. */
+.horizontal .step:hover .body {
+  box-shadow: var(--shadow-md);
+}
+
+.horizontal .step:hover .marker {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(11, 61, 50, 0.2), 0 0 0 5px rgba(213, 170, 76, 0.18);
+}
+
+/* Header: large gold step number over the condensed title. */
+.horizontal .title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--j-green);
+}
+
+.horizontal .num {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(30px, 2.1vw, 40px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  /* Antique gold: the brand gold, dark enough to read on white. */
+  color: #b48e3c;
+}
+
+.horizontal .titleText {
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(20px, 1.4vw, 26px);
+  line-height: 1.08;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.horizontal .text {
+  margin: 0;
+  font-size: var(--fs);
+  line-height: 1.6;
+  color: var(--text-primary);
+  text-wrap: pretty;
+}
+
+.horizontal .text + .text {
+  margin-top: 8px;
+}
+
+/* Supporting label: a small sage pill with a check, pinned to the card's
+   bottom. */
+.horizontal .label {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: auto 0 0;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(220, 232, 222, 0.75);
+  color: var(--forest-2, #17634d);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Space above the label (it's pushed down by margin-top: auto). */
+.horizontal .body > :nth-last-child(2) {
+  margin-bottom: 18px;
+}
+
+.horizontal .label svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+  flex-shrink: 0;
+}
+
+/* ---- Move Day: slightly more attention (gold badge + gold edge) ---- */
+.horizontal .featured .marker {
+  background: var(--j-gold);
+  color: var(--forest);
+  border-color: var(--forest);
+}
+
+.horizontal .featured .body {
+  border: 1.5px solid rgba(213, 170, 76, 0.75);
+  box-shadow: var(--shadow-md);
+}
+
+/* ---- Pricing strip ----
+   Its own slim bar under all four cards (same width), not a fifth card:
+   deep green, a fine gold edge, the rate on the left and the three rules
+   beside it, separated by thin gold rules. */
+.horizontal .rateBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  margin-top: clamp(18px, 2vh, 26px);
+  padding: 14px clamp(20px, 2vw, 34px);
+  border: 1px solid rgba(213, 170, 76, 0.45);
+  border-radius: 14px;
+  background: var(--forest);
+  color: var(--cream);
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+
+.horizontal .rateMain {
+  padding-right: clamp(20px, 2vw, 36px);
+}
+
+.horizontal .rateEyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--j-gold);
+}
+
+.horizontal .rate {
+  margin: 0;
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(18px, 1.3vw, 24px);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.horizontal .rateAmount {
+  font-size: 1.45em;
+  color: var(--j-gold);
+}
+
+/* The rules: three equal columns, each after a thin gold divider. */
+.horizontal .rateRules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horizontal .rateRules li {
+  display: flex;
+  /* Centred in the strip, level with the rate. */
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 2px clamp(14px, 1.4vw, 26px);
+  border-left: 1px solid rgba(213, 170, 76, 0.35);
+  font-size: clamp(13px, 0.8vw, 15px);
+  line-height: 1.45;
+  color: rgba(246, 243, 233, 0.9);
+}
+
+.horizontal .rateRules li:last-child {
+  padding-right: 0;
+}
+
+.horizontal .rateRules strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.horizontal .rateRules svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  stroke-width: 3;
+  color: var(--j-gold);
+}
+
+/* ---- Closing line ---- */
+.horizontal .closing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(14px, 1.8vh, 24px) 0 0;
+  font-family: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: clamp(20px, 1.7vw, 30px);
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--j-green);
+}
+
+.horizontal .closingIcon {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--j-gold);
+  color: var(--forest);
+}
+
+.horizontal .closingIcon svg {
+  width: 0.7em;
+  height: 0.7em;
+}
+
+/* Tablet / small laptop: 2 x 2, one rail per row. */
+@media (max-width: 1199px) {
+  .horizontal .steps {
+    --row-gap: 44px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .horizontal .step:nth-child(2)::before {
+    right: var(--radius-card);
+  }
+  .horizontal .step:nth-child(3)::before {
+    left: var(--radius-card);
+  }
+}
+
+/* Narrower screens: the strip stacks — the rate on top, the three rules
+   as a short list under a gold divider. */
+@media (max-width: 900px) {
+  .horizontal .rateBar {
+    grid-template-columns: 1fr;
+    padding: 16px 20px 18px;
+  }
+  .horizontal .rateMain {
+    padding: 0 0 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(213, 170, 76, 0.35);
+  }
+  .horizontal .rateRules {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .horizontal .rateRules li {
+    height: auto;
+    align-items: flex-start;
+    padding: 3px 0;
+    border-left: none;
+    font-size: 14px;
+  }
+  .horizontal .rateRules svg {
+    margin-top: 0.2em;
+  }
+}
+
+/* Mobile: a vertical sequence — badges on a line down the left, cards
+   beside them, text left-aligned. */
+@media (max-width: 700px) {
+  .horizontal {
+    --marker: 44px;
+  }
+  .horizontal .steps {
+    --card-px: 18px;
+    --row-gap: 18px;
+    grid-template-columns: 1fr;
+  }
+  .horizontal .step {
+    display: grid;
+    grid-template-columns: var(--marker) minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+    text-align: left;
+  }
+  .horizontal .step::before,
+  .horizontal .step:first-child::before,
+  .horizontal .step:nth-child(2)::before,
+  .horizontal .step:nth-child(3)::before {
+    left: calc(var(--marker) / 2 - 0.75px);
+    right: auto;
+    top: var(--marker);
+    bottom: -18px;
+    width: 1.5px;
+    height: auto;
+  }
+  .horizontal .step:last-child::before {
+    display: none;
+  }
+  .horizontal .marker {
+    align-self: start;
+    margin-bottom: 0;
+  }
+  .horizontal .marker svg {
+    width: 20px;
+    height: 20px;
+  }
+  .horizontal .body {
+    padding: 18px var(--card-px) 20px;
+  }
+  .horizontal .title {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .horizontal .num {
+    font-size: 30px;
+  }
+  .horizontal .titleText {
+    font-size: 22px;
+  }
+  .horizontal .label {
+    align-self: flex-start;
+    padding: 6px 11px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .horizontal .closing {
+    font-size: 19px;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizontal .body,
+  .horizontal .marker {
+    transition: none;
+  }
+  .horizontal .step:hover .marker {
+    transform: none;
+  }
+}

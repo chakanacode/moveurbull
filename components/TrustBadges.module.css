@@ -1,0 +1,68 @@
+/* Slim warm-white trust strip directly beneath the hero — replaces the
+   previous full-width gold band (see TrustBadges.jsx's own comment on
+   why). Four short facts in a single centered row, separated by thin
+   hairline dividers — gold is restricted to small icon accents and the
+   rating stars (ReviewCarousel's own styling), never the strip's own
+   background. */
+.strip {
+  background: var(--cream);
+  border-bottom: 1px solid var(--hairline);
+  padding: 18px 24px;
+  /* Header.js's own banner is position:sticky at the viewport top, and
+     SiteNav sticks right below that — without this, jumping to the
+     #reviews anchor would land this section's top edge underneath both
+     sticky bars instead of just below them. */
+  scroll-margin-top: 150px;
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px 28px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.itemIcon {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.itemText {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--forest);
+  letter-spacing: 0.01em;
+}
+
+.divider {
+  width: 1px;
+  height: 26px;
+  background: var(--hairline);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .strip {
+    padding: 16px 20px;
+  }
+  .inner {
+    gap: 14px 20px;
+  }
+  /* A lone divider between two wrapped rows reads as a stray mark rather
+     than a meaningful separator, so dividers drop out once the row wraps
+     into a 2-column layout — the remaining gap between items is enough
+     spacing on its own at this width. */
+  .divider {
+    display: none;
+  }
+}

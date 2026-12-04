@@ -1,0 +1,50 @@
+.footer {
+  /* Transparent: the homepage's .bottomZone paints the dark green + grid
+     texture behind the final CTA and this footer together. */
+  background: transparent;
+  color: rgba(247, 246, 241, 0.85);
+  padding: 0 24px 24px;
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 0 20px 20px;
+  }
+}
+
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(247, 246, 241, 0.14);
+  font-size: 12px;
+  color: rgba(247, 246, 241, 0.5);
+}
+
+.legalLinks {
+  display: flex;
+  gap: 16px;
+}
+
+.legalLink {
+  color: rgba(247, 246, 241, 0.5);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.legalLink:hover {
+  color: var(--gold, #d5aa4c);
+}
+
+@media (max-width: 480px) {
+  .bottom {
+    flex-direction: column;
+  }
+}

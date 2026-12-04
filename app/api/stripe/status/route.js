@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { getUserFromRequest } from "@/lib/supabaseAdmin";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -10,7 +11,10 @@ const supabase = createClient(
 
 export async function POST(req) {
   try {
-    const { userId } = await req.json();
+    // The mover is the signed-in user (never an id from the request body).
+    const user = await getUserFromRequest(req);
+    if (!user) return Response.json({ error: "Please log in again." }, { status: 401 });
+    const userId = user.id;
 
     // 1. Get mover from DB
     const { data: mover, error } = await supabase
