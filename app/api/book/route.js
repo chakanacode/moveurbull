@@ -1,23 +1,20 @@
 import { createHash, randomBytes } from "node:crypto";
-import { sendEmail, EmailNotConfiguredError } from "@/lib/email";
+import { after } from "next/server";
+import { sendEmail, logEmailError } from "@/lib/email";
+import { bookingReceived, adminNewBooking, adminRecipients } from "@/lib/emails";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { CUSTOMER_RATE, MOVER_RATE, MIN_MOVERS, MAX_MOVERS, BOOKABLE_HOURS, estimateCents, formatDollars } from "@/lib/pricing";
+import { CUSTOMER_RATE, MOVER_RATE, MIN_MOVERS, MAX_MOVERS, BOOKABLE_HOURS, estimateCents } from "@/lib/pricing";
 import { formatPhone } from "@/lib/moverApplication";
 import { MAX_PHOTOS, MAX_DESCRIPTION, PHOTO_PATH_RE } from "@/lib/movePhotos";
 
-// (The Resend client is created on first send — see lib/email.js — not
-// here at import time, which broke `next build` without RESEND_API_KEY.)
-// Set MAIL_FROM (e.g. "MoveUrBull <bookings@moveurbull.com>") once the
-// domain is verified in Resend; until then Resend's sandbox sender only
-// delivers to the account owner's own address.
-const MAIL_FROM = process.env.MAIL_FROM || "MoveUrBull <onboarding@resend.dev>";
+// Emails go through lib/email.js (sender MAIL_FROM, reply-to MAIL_REPLY_TO)
+// with templates from lib/emails/. The Resend client is created on first
+// send, not at import time, which broke `next build` without RESEND_API_KEY.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
 
 const str = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const esc = (v) =>
-  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function makeRef() {
   const bytes = randomBytes(6);
@@ -79,6 +76,26 @@ export async function POST(req) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = createHash("sha256").update(token).digest("hex");
 
+  // The booking row (the same on every insert attempt below).
+  const row = {
+    first_name: v.firstName,
+    last_name: v.lastName,
+    phone: v.phone,
+    email: v.email,
+    address: v.address,
+    second_address: v.address2 || null,
+    date: v.date,
+    time: v.time.length === 5 ? `${v.time}:00` : v.time,
+    notes: v.notes || null,
+    movers_needed: v.movers,
+    movers_assigned: 0,
+    hours: v.hours,
+    customer_price_per_hour: CUSTOMER_RATE,
+    mover_pay_per_hour: MOVER_RATE,
+    quoted_price: quoteCents / 100,
+    status: "pending",
+  };
+
   let job = null;
   let lastError = null;
   // Until the Phase 0 migration adds booking_ref/access_token_hash, fall
@@ -94,27 +111,7 @@ export async function POST(req) {
       : {};
     const { data, error } = await supabaseAdmin
       .from("jobs")
-      .insert([
-        {
-          ...refs,
-          first_name: v.firstName,
-          last_name: v.lastName,
-          phone: v.phone,
-          email: v.email,
-          address: v.address,
-          second_address: v.address2 || null,
-          date: v.date,
-          time: v.time.length === 5 ? `${v.time}:00` : v.time,
-          notes: v.notes || null,
-          movers_needed: v.movers,
-          movers_assigned: 0,
-          hours: v.hours,
-          customer_price_per_hour: CUSTOMER_RATE,
-          mover_pay_per_hour: MOVER_RATE,
-          quoted_price: quoteCents / 100,
-          status: "pending",
-        },
-      ])
+      .insert([{ ...refs, ...row }])
       .select(withRefs ? "id, booking_ref" : "id")
       .single();
     if (data) job = data;
@@ -148,39 +145,51 @@ export async function POST(req) {
     );
   }
 
-  // Confirmation email. The booking is already saved, so a failed email
-  // must not turn into a booking error (the customer would retry and book
-  // twice) — but it's never silent: it's logged loudly and reported back
-  // as emailSent: false.
+  // The booking is saved. Both emails below describe it exactly as stored.
+  // Photos only count if they were stored with it (the photo column
+  // fallback above can drop them).
+  const saved = {
+    ...row,
+    id: job.id,
+    booking_ref: job.booking_ref,
+    photo_count: withRefs && withPhotos ? v.photoPaths.length : 0,
+  };
+  const ref = job.booking_ref || `job-${job.id}`;
+
+  // 1) Customer "request received" email. A failed email must never turn
+  // into a booking error (the customer would retry and book twice) — but
+  // it's never silent either: it's logged and reported back as
+  // emailSent: false. The idempotency key means a retried send can't
+  // deliver it twice.
   let emailSent = false;
   try {
-    await sendEmail({
-      from: MAIL_FROM,
-      to: v.email,
-      subject: job.booking_ref ? `We got your move request — ${job.booking_ref}` : "We got your move request",
-      html: `
-        <h2>Thanks, ${esc(v.firstName)} — your move request is in!</h2>
-        ${job.booking_ref ? `<p>Booking reference: <strong>${esc(job.booking_ref)}</strong></p>` : ""}
-        <p>We'll confirm your crew shortly.</p>
-        <p><strong>Date:</strong> ${esc(v.date)} at ${esc(v.time.slice(0, 5))}<br/>
-        <strong>Pickup:</strong> ${esc(v.address)}<br/>
-        ${v.address2 ? `<strong>Destination:</strong> ${esc(v.address2)}<br/>` : ""}
-        <strong>Crew:</strong> ${v.movers} mover${v.movers === 1 ? "" : "s"} · est. ${v.hours} hrs<br/>
-        <strong>Estimate:</strong> ${formatDollars(quoteCents)}</p>
-        ${v.photoPaths.length ? `<p>We received ${v.photoPaths.length} photo${v.photoPaths.length === 1 ? "" : "s"} of your move — thanks!</p>` : ""}
-        <p style="color:#666;font-size:13px">Estimate only — the final charge is based on actual time worked
-        ($${CUSTOMER_RATE}/mover/hr, 2-hour minimum, billed in 15-minute increments, travel included).</p>
-        <p>Questions? Call (813) 608-0788.</p>
-      `,
-    });
+    await sendEmail(
+      { to: v.email, ...bookingReceived(saved), tags: [{ name: "category", value: "booking_received" }] },
+      { idempotencyKey: `booking-received/${ref}` }
+    );
     emailSent = true;
   } catch (err) {
-    if (err instanceof EmailNotConfiguredError) {
-      console.error(`BOOKING EMAIL NOT SENT (${job.booking_ref || "no ref"}): ${err.message}`);
-    } else {
-      console.error(`BOOKING EMAIL ERROR (${job.booking_ref || "no ref"}):`, err);
-    }
+    logEmailError(`booking-received ${ref}`, err);
   }
+
+  // 2) Operator alert, sent after the response (next/server after()) so the
+  // customer never waits on it. Reply-to is the customer. Same rule: a
+  // failure is logged, never turned into a booking error.
+  after(async () => {
+    const to = adminRecipients();
+    if (!to.length) {
+      console.error(`EMAIL NOT SENT (admin-new-booking ${ref}): ADMIN_NOTIFY_EMAIL is not set on the server.`);
+      return;
+    }
+    try {
+      await sendEmail(
+        { to, replyTo: v.email, ...adminNewBooking(saved), tags: [{ name: "category", value: "admin_new_booking" }] },
+        { idempotencyKey: `admin-new-booking/${ref}` }
+      );
+    } catch (err) {
+      logEmailError(`admin-new-booking ${ref}`, err);
+    }
+  });
 
   return Response.json({ success: true, bookingRef: job.booking_ref, token: job.booking_ref ? token : null, emailSent });
 }

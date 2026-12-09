@@ -1,9 +1,11 @@
-import { sendEmail, EmailNotConfiguredError } from "@/lib/email";
+import { sendEmail, logEmailError, EmailNotConfiguredError } from "@/lib/email";
+import { moverAccepted } from "@/lib/emails";
 import { createClient } from "@supabase/supabase-js";
 import { getStaffUser } from "@/lib/supabaseAdmin";
 
-// (The Resend client is created on first send — lib/email.js — not at
-// import time, which broke `next build` without RESEND_API_KEY.)
+// Sent from MAIL_FROM via lib/email.js (the Resend client is created on
+// first send, not at import time, which broke `next build` without
+// RESEND_API_KEY). Content: lib/emails/moverAccepted.js.
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -44,38 +46,20 @@ export async function POST(req) {
       return Response.json({ success: false, error: "Mover has no email on file" }, { status: 400 });
     }
 
-    const address = job.address || job.pickup_address || "TBD";
-    const date = job.date || job.move_date || "TBD";
-    const time = job.time || job.move_time || "TBD";
-    const hourlyPay = job.mover_pay_per_hour || 20;
-    const hours = job.hours || 0;
-
+    // Every job/mover value is escaped by the template before it reaches HTML.
     await sendEmail({
-      from: "onboarding@resend.dev",
       to: mover.email,
-      subject: "You're Confirmed for a MoveUrBull Job",
-      html: `
-        <h2>You're On The Job</h2>
-        <p>Hey ${mover.first_name || "there"},</p>
-        <p>You've been accepted for a move. Here are the details:</p>
-
-        <p><strong>Address:</strong> ${address}</p>
-        <p><strong>Date:</strong> ${date}</p>
-        <p><strong>Time:</strong> ${time}</p>
-        <p><strong>Estimated Pay:</strong> $${hourlyPay}/hr &times; ${hours} hrs = $${(hourlyPay * hours).toFixed(2)} + tips</p>
-
-        <p>Log into your Moveboard for full details, directions, and to manage this job.</p>
-      `,
+      ...moverAccepted(job, mover),
+      tags: [{ name: "category", value: "mover_accepted" }],
     });
 
     return Response.json({ success: true });
   } catch (err) {
-    // Missing RESEND_API_KEY: say so plainly instead of a bare 500.
+    logEmailError("mover-accepted", err);
+    // Missing email settings: say so plainly instead of a bare 500.
     if (err instanceof EmailNotConfiguredError) {
-      console.error("MOVER ACCEPTED EMAIL ERROR:", err.message);
       return Response.json({ success: false, error: err.message }, { status: 500 });
     }
-    console.error("MOVER ACCEPTED EMAIL ERROR:", err);
     return Response.json({ success: false }, { status: 500 });
   }
 }

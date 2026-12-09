@@ -1,9 +1,11 @@
-import { sendEmail, EmailNotConfiguredError } from "@/lib/email";
+import { sendEmail, logEmailError, EmailNotConfiguredError } from "@/lib/email";
+import { bookingApproved } from "@/lib/emails";
 import { createClient } from "@supabase/supabase-js";
 import { getStaffUser } from "@/lib/supabaseAdmin";
 
-// (The Resend client is created on first send — lib/email.js — not at
-// import time, which broke `next build` without RESEND_API_KEY.)
+// Sent from MAIL_FROM via lib/email.js (the Resend client is created on
+// first send, not at import time, which broke `next build` without
+// RESEND_API_KEY). Content: lib/emails/bookingApproved.js.
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -39,37 +41,20 @@ export async function POST(req) {
       return Response.json({ success: false, error: "Job has no client email on file" }, { status: 400 });
     }
 
-    const address = job.address || job.pickup_address || "TBD";
-    const date = job.date || job.move_date || "TBD";
-    const time = job.time || job.move_time || "TBD";
-
+    // Every job value is escaped by the template before it reaches HTML.
     await sendEmail({
-      from: "onboarding@resend.dev",
       to: job.email,
-      subject: "Your MoveUrBull Move Has Been Approved",
-      html: `
-        <h2>Your Move Is Approved</h2>
-        <p>Hey ${job.first_name || "there"},</p>
-        <p>Good news — your move has been reviewed and approved. We're now lining up your crew.</p>
-
-        <p><strong>Address:</strong> ${address}</p>
-        <p><strong>Date:</strong> ${date}</p>
-        <p><strong>Time:</strong> ${time}</p>
-        <p><strong>Movers:</strong> ${job.movers_needed || "TBD"}</p>
-        <p><strong>Hours:</strong> ${job.hours || "TBD"}</p>
-
-        <p>We'll be in touch as movers are assigned to your job.</p>
-      `,
+      ...bookingApproved(job),
+      tags: [{ name: "category", value: "booking_approved" }],
     });
 
     return Response.json({ success: true });
   } catch (err) {
-    // Missing RESEND_API_KEY: say so plainly instead of a bare 500.
+    logEmailError("job-approved", err);
+    // Missing email settings: say so plainly instead of a bare 500.
     if (err instanceof EmailNotConfiguredError) {
-      console.error("JOB APPROVED EMAIL ERROR:", err.message);
       return Response.json({ success: false, error: err.message }, { status: 500 });
     }
-    console.error("JOB APPROVED EMAIL ERROR:", err);
     return Response.json({ success: false }, { status: 500 });
   }
 }
