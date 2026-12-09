@@ -35,6 +35,27 @@
   --foreground: #171717;
 }
 
+/* Phones only — sizes shared by the homepage's logo header (Header.js /
+   Header.module.css), the nav lip under it (SiteNav.module.css) and the
+   hero that clears that lip (Homepage.module.css). Desktop never sees
+   these. */
+@media (max-width: 640px) {
+  :root {
+    /* White logo banner: fits the shrunk wordmark. Header.js scales the
+       90px wordmark by 0.45 + (width - 360) / 400 * 0.55 (0.45 at 360px
+       and below), so its height is 90 × that = 12.375vw - 4.05px, never
+       under 40.5px. Plus 3px so its shadow isn't cut off. */
+    --phone-header-h: calc(max(40.5px, 12.375vw - 4.05px) + 3px);
+    /* The nav lip's pill text (small enough that all four pills plus the
+       lip's shoulders fit on a 360px phone), and the lip's full height:
+       5px top + pill (line-height 1.2 + 0.5em padding top and bottom
+       = 2.2 × font size) + 5px gap + phone/email line (0.95 × font size
+       at line-height 1.3 = 1.235 × font size) + 9px bottom. */
+    --phone-nav-font: clamp(10px, 2.95vw, 13.5px);
+    --phone-lip-h: calc(19px + 3.435 * var(--phone-nav-font));
+  }
+}
+
 html {
   /* Without this, the vertical scrollbar only appears once the page
      actually grows past one viewport tall — e.g. the instant the "How We

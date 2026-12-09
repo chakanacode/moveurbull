@@ -555,6 +555,113 @@
   }
 }
 
+/* Phones: two steps per row (per request) instead of the vertical
+   timeline above — the same 2x2 layout as tablets (badge centred on top
+   of each card, a gold rail through the badges along each row), all four
+   cards one size, and kept compact so they're closer to square than tall
+   strips (per request): number and title share a line, smaller text and
+   badge, tighter padding; the label tags wrap. Must stay after the 700px
+   block, which it resets. */
+@media (max-width: 640px) {
+  .horizontal {
+    --marker: 36px;
+    --step-gap: 10px;
+  }
+  .horizontal .steps {
+    --card-px: 9px;
+    /* Room for the second row's badges, which sit half above their cards. */
+    --row-gap: 26px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Both rows as tall as the tallest card, so all four are one size. */
+    grid-auto-rows: 1fr;
+  }
+  .horizontal .step {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+  /* Rail: back to a horizontal line along each row's top edges. */
+  .horizontal .step::before,
+  .horizontal .step:first-child::before,
+  .horizontal .step:nth-child(2)::before,
+  .horizontal .step:nth-child(3)::before,
+  .horizontal .step:last-child::before {
+    display: block;
+    top: calc(var(--marker) / 2 - 0.75px);
+    bottom: auto;
+    left: 0;
+    right: calc(-1 * var(--step-gap));
+    width: auto;
+    height: 1.5px;
+  }
+  .horizontal .step:nth-child(odd)::before {
+    left: var(--radius-card);
+  }
+  .horizontal .step:nth-child(even)::before {
+    right: var(--radius-card);
+  }
+  .horizontal .marker {
+    align-self: center;
+    margin-bottom: calc(var(--marker) / -2);
+  }
+  .horizontal .marker svg {
+    width: 16px;
+    height: 16px;
+  }
+  .horizontal .body {
+    padding: calc(var(--marker) / 2 + 8px) var(--card-px) 10px;
+  }
+  /* "01 BOOK YOUR MOVE" as one centred run of text: a long title wraps
+     with its number as part of the first line ("02 PREPARE FOR / MOVE
+     DAY"), lines balanced. */
+  .horizontal .title {
+    display: block;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .horizontal .num {
+    margin-right: 5px;
+    font-size: clamp(17px, 5vw, 22px);
+  }
+  .horizontal .titleText {
+    font-size: clamp(13px, 3.9vw, 17px);
+  }
+  .horizontal .text {
+    font-size: clamp(11px, 3.05vw, 13px);
+    line-height: 1.42;
+  }
+  .horizontal .text + .text {
+    margin-top: 4px;
+  }
+  .horizontal .body > :nth-last-child(2) {
+    margin-bottom: 10px;
+  }
+  /* Label: a full-width tag along the card's bottom (all four line up),
+     its check flowing inline with the text so a wrapped label stays
+     centred, lines balanced. */
+  .horizontal .label {
+    align-self: stretch;
+    display: block;
+    padding: 5px 6px;
+    border-radius: 10px;
+    font-size: clamp(8.5px, 2.45vw, 10px);
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .horizontal .label svg {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.35em;
+    vertical-align: -0.15em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .horizontal .body,
   .horizontal .marker {

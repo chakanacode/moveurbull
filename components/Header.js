@@ -289,6 +289,8 @@ return (
   }}
 >
     <motion.div
+      // Phones only: Header.module.css shrinks this to the logo's height.
+      className={isHomepage ? css.homeBanner : undefined}
       style={{
         ...styles.bubble,
         position: "relative",
@@ -326,6 +328,7 @@ return (
           fills its own declared height, so nothing below (nav/the gold
           bar) ends up visually covered once the bulls fade out. */}
       <div
+        className={isHomepage ? css.homeBannerFill : undefined}
         style={{
           position: "absolute",
           top: 0,

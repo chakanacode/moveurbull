@@ -21,6 +21,18 @@
   }
 }
 
+/* Phones: the homepage's white banner shrinks to fit the scaled-down
+   wordmark (was a fixed 90px, leaving an empty white band under the logo).
+   !important because Header.js sets that 90px inline. Height comes from
+   globals.css (--phone-header-h). Homepage only — Header.js adds these
+   classes only there. */
+@media (max-width: 640px) {
+  .homeBanner,
+  .homeBannerFill {
+    height: var(--phone-header-h) !important;
+  }
+}
+
 .link {
   display: inline-flex;
   align-items: center;

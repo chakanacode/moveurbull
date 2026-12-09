@@ -577,6 +577,55 @@
   }
 }
 
+/* Phones: one connected unit again, like desktop (per request) — the
+   configuration panel rests right on the gold platform with the details
+   panel under it (no green gap, no separate row for the bulls), and the
+   bulls stand on the platform in the panel's two bottom corners, either
+   side of the pricing lines, a little bigger than before. Must stay
+   after the 899px/699px blocks, which it partly resets. */
+@media (max-width: 640px) {
+  .root {
+    --bull-h: clamp(92px, 26vw, 150px);
+  }
+  .station {
+    grid-template-areas:
+      "config config"
+      "beam beam"
+      "details details";
+  }
+  .panelTop {
+    border-bottom: none;
+    border-radius: var(--radius-card, 16px) var(--radius-card, 16px) 0 0;
+    margin-bottom: 0;
+  }
+  /* Both slots share the panel's grid area, pinned to its bottom corners
+     (widest artwork = the duo, 0.94x its height). */
+  .slotLeft,
+  .slotRight {
+    grid-area: config;
+    align-self: end;
+    width: calc(var(--bull-h) * 0.95);
+    height: var(--bull-h);
+  }
+  .slotLeft {
+    justify-self: start;
+    margin-left: 2px;
+  }
+  .slotRight {
+    justify-self: end;
+    margin-right: 2px;
+  }
+  /* Pricing lines stay between the bulls: side padding = a bull's width
+     less the panel's own 16px padding (+6px air), and tall enough that a
+     bull never reaches up past it into the estimate box (the panel has
+     18px of padding under it). */
+  .configNote {
+    justify-content: center;
+    min-height: calc(var(--bull-h) - 18px);
+    padding-inline: calc(var(--bull-h) * 0.95 - 10px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .input,
   .timeGroup,

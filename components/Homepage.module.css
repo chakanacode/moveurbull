@@ -37,6 +37,7 @@
   padding: 24px 16px 28px;
 }
 
+
 /* Texture on the green (per request), shared with the booking panel:
    1) fine grain (blended "overlay", so it adds light/dark speckle
    without shifting the green), 2) an even grid of very faint cream lines —
@@ -674,6 +675,69 @@
   }
 }
 
+/* Phones: "What Our Clients Say" on the left, the 5.0 rating box on the
+   right (with See All Reviews inside it — RatingBadge.module.css has its
+   phone layout), review cards underneath (per request). The two boxes
+   share a row and match heights. Must stay after the 700px block. */
+@media (max-width: 640px) {
+  /* Review cards sit two side by side here (ReviewCarousel.module.css),
+     so each is narrow: tighter padding, and just enough lines for the
+     longest short review (22 words) at this width, so none is ever cut
+     off: 8 lines from 360px, 9 below that, 6 from 430px (below). Card
+     height = 12 top + lines x 1.35 x 12.5px + 8 gap + footer (8 + name
+     + 3 + stars = 41) + 10 bottom. */
+  .reviewsBand {
+    padding-left: 16px;
+    padding-right: 16px;
+    --review-lines: 8;
+    --review-card-h: calc(71px + var(--review-lines) * 1.35 * 12.5px);
+    --review-lh: 1.35;
+    --review-pad: 12px 10px 10px;
+    --review-gap: 8px;
+    --review-foot-pt: 8px;
+  }
+  .reviewsHeadRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "label rating";
+    justify-items: stretch;
+    align-items: stretch;
+    column-gap: 10px;
+    margin-bottom: 14px;
+  }
+  .reviewsHeadRow > .reviewsBadge {
+    grid-area: label;
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: clamp(17px, 5.6vw, 28px);
+    text-align: center;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .reviewsRatingZone {
+    grid-area: rating;
+    display: flex;
+  }
+  /* Inside the rating box on phones. */
+  .reviewsHeadRow .allReviewsBtn {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .reviewsBand {
+    --review-lines: 9;
+  }
+}
+
+@media (min-width: 430px) and (max-width: 640px) {
+  .reviewsBand {
+    --review-lines: 6;
+  }
+}
+
 .allReviewsBtn {
   display: inline-flex;
   padding: 10px 22px;
@@ -907,6 +971,152 @@
   }
   .reviewsHeading {
     font-size: 26px;
+  }
+}
+
+/* ---------- Phones: headline and bull side by side ---------- */
+/* Headline on the left, bull on the right, BOOK NOW under both (per
+   request). Must stay after the 900px block above so these win. */
+@media (max-width: 640px) {
+  /* The nav lip (SiteNav.module.css) floats over the top of the hero
+     instead of taking its own white strip, so push the hero's content
+     down by the lip's height (globals.css) plus the usual gap. */
+  /* No bottom padding: the gold line is the hero's bottom edge (as on
+     desktop), so there's no green strip under it. */
+  .hero {
+    padding: calc(var(--phone-lip-h) + 12px) 16px 0;
+  }
+  /* No row gaps: the bull stands right on the button, and the gold line
+     sits a small fixed gap under the button (.heroDividerWrap). */
+  .heroInner {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas:
+      "copy bull"
+      "cta  cta"
+      "line line";
+    column-gap: 6px;
+    row-gap: 0;
+    align-items: center;
+  }
+  .heroCopy {
+    grid-area: copy;
+  }
+  .heroBullColumn {
+    grid-area: bull;
+  }
+  .heroCtaRow {
+    grid-area: cta;
+    margin-top: 0;
+  }
+  /* The thin gold line becomes a thick gold band holding the three
+     selling points (per request) — .heroChecks below. */
+  .heroDividerWrap {
+    display: none;
+  }
+  /* Full-bleed gold band, the hero's bottom edge, showing ONE selling
+     point at a time, rotating (per request — all three at once was too
+     tall). The points share one grid cell, so the band is always as tall
+     as the tallest and never changes height. Slides in from the left as
+     on desktop. */
+  .heroChecks {
+    grid-area: line;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: center;
+    width: 100vw;
+    box-sizing: border-box;
+    margin-top: 14px;
+    padding: 12px 16px 13px;
+    background: var(--gold);
+  }
+  /* Forest on gold, like the BOOK NOW button. Size: the longest point,
+     "Insured professional labor only moving", is ~18.8em with its check,
+     so 4.6vw keeps it on one line inside the band's 16px sides.
+     Rotation (keyframes after this block): a 13.5s cycle, 4.5s per point
+     (fade in, hold, fade out), the three staggered by 4.5s. The first
+     starts at 2s so it's already showing when the band slides in
+     (2.35s). */
+  .heroChecks li {
+    grid-area: 1 / 1;
+    justify-self: center;
+    color: var(--forest);
+    font-size: clamp(12px, 4.6vw, 22px);
+    animation: heroPointCycle 13.5s linear 2s infinite both;
+  }
+  .heroChecks li:nth-child(2) {
+    animation-delay: 6.5s;
+    /* Its check pops the first time it comes round. */
+    --gold-delay: 6.6s;
+  }
+  .heroChecks li:nth-child(3) {
+    animation-delay: 11s;
+    --gold-delay: 11.1s;
+  }
+  .heroChecks svg {
+    color: var(--forest);
+  }
+  .heroCheckSub {
+    color: rgba(11, 61, 50, 0.75);
+  }
+  /* BOOK NOW spans the full width under the headline and bull, so the
+     bull (whose hooves are at the right edge of his picture) stands on
+     it. Text and height stay the size they were at 80% width:
+     --box-t is that old width, which the face and text size off here
+     instead of --box-w. */
+  .heroBoxBtn {
+    --box-w: 100cqi;
+    --box-t: min(80cqi, 340px);
+  }
+  .heroBoxFace {
+    height: calc(var(--box-t) * 0.36);
+    gap: calc(var(--box-t) * 0.01);
+  }
+  .heroBoxLine1 {
+    font-size: calc(var(--box-t) * 0.095);
+  }
+  .heroBoxLine2 {
+    font-size: calc(var(--box-t) * 0.18);
+  }
+  /* Each headline line as wide as the (now narrower) left column allows;
+     cqi = % of that column's width. */
+  .heroHeadlineGold {
+    font-size: 23cqi;
+  }
+  .heroHeadlineWhite {
+    font-size: 10.6cqi;
+  }
+  /* Bull fills the right column's width; its height follows. (The
+     image's bottom-trim margin is a % of this width too.) */
+  .heroBullWrap {
+    --bull-w: 100%;
+    width: 100%;
+    /* Slides in on the BOOK NOW button's exact timing (Homepage.jsx,
+       HeroClickBox: 0.6s from 3.55s, same easing), so he lands on it as
+       it rises instead of standing on nothing first. */
+    animation-duration: 0.6s;
+    animation-delay: 3.55s;
+  }
+}
+
+/* Phone selling-point rotation (see .heroChecks li in the block above):
+   each point is visible for a third of the cycle. */
+@keyframes heroPointCycle {
+  0% { opacity: 0; transform: translateY(6px); }
+  3.5%, 30% { opacity: 1; transform: translateY(0); }
+  33.33%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Reduced motion: the points still take turns (otherwise two would stay
+   hidden), but only fade — no movement. */
+@keyframes heroPointFade {
+  0% { opacity: 0; }
+  3.5%, 30% { opacity: 1; }
+  33.33%, 100% { opacity: 0; }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .heroChecks li {
+    animation-name: heroPointFade;
   }
 }
 
@@ -1193,6 +1403,11 @@
 @media (max-width: 640px) {
   .howItWorks {
     padding: 0 0 48px;
+  }
+  /* Same 16px side margin as the reviews above, so the two-per-row step
+     cards get a little more width. */
+  .howItWorks .sectionInner {
+    padding: 0 16px;
   }
 }
 

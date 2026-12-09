@@ -28,6 +28,30 @@ const LINKS = [
   { href: "/reviews", label: "Reviews" },
 ];
 
+// Small line icons for the phone-only contact line in the lip.
+const glyph = {
+  width: 12,
+  height: 12,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+};
+const PhoneGlyph = () => (
+  <svg {...glyph}>
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z" />
+  </svg>
+);
+const MailGlyph = () => (
+  <svg {...glyph}>
+    <rect x="2.5" y="5" width="19" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </svg>
+);
+
 export default function SiteNav({ onBook, onEditMove }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -139,6 +163,26 @@ export default function SiteNav({ onBook, onEditMove }) {
                 </motion.a>
               ))}
             </nav>
+            {/* Phones only (SiteNav.module.css hides it elsewhere): phone +
+                email as a second line in the lip, so they're on screen from
+                the start and stay there while scrolling (per request).
+                Desktop shows the same details in Header.js's banner. */}
+            <motion.div
+              className={styles.tabContact}
+              initial={{ opacity: 0, y: 8 }}
+              animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+              transition={t(0.4, 0.35)}
+            >
+              <a href="tel:+18136080788" className={styles.tabContactLink}>
+                <PhoneGlyph />
+                (813) 608-0788
+              </a>
+              <span className={styles.tabContactDot} aria-hidden="true">·</span>
+              <a href="mailto:Moveurbull@gmail.com" className={styles.tabContactLink}>
+                <MailGlyph />
+                Moveurbull@gmail.com
+              </a>
+            </motion.div>
             </div>
 
             {/* Mobile-only hamburger (desktop hides this — see the

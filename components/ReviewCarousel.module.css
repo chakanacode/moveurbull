@@ -384,6 +384,40 @@
   }
 }
 
+/* Phones (homepage): back to side by side — two narrow cards per page
+   (--sc-per is 2 at these widths), per request. Narrow cards, so the
+   stars go under the name instead of beside it; the page's
+   .reviewsBand (Homepage.module.css) shrinks the text and padding and
+   allows 9 lines of quote. Must stay after the 760px block. */
+@media (max-width: 640px) {
+  .showcaseViewport {
+    height: calc(var(--sc-card-h) + 14px);
+  }
+  .showcaseRow {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .showcaseCard {
+    flex: 0 0 calc((100% - (var(--sc-per, 2) - 1) * 8px) / var(--sc-per, 2));
+    width: auto;
+  }
+  .showcaseQuote {
+    font-size: 12.5px;
+  }
+  .showcaseFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .showcaseName {
+    max-width: 100%;
+    font-size: 12.5px;
+  }
+  .showcaseStars {
+    font-size: 14px;
+  }
+}
+
 /* ===== Dedicated reviews section grid (see ReviewCarousel.jsx's `grid`
    prop and its own GridReviewCard component) ===== */
 /* auto-fit/minmax, not a fixed column count — lands on 3 columns at this
