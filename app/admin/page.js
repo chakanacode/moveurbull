@@ -79,6 +79,9 @@ function AdminDashboard() {
   // clicks can't both fire the same Supabase write.
   const [pendingActionKey, setPendingActionKey] = useState(null);
 
+  // { mode, availableCents, pendingCents } from /api/admin/stripe-balance.
+  const [stripeBalance, setStripeBalance] = useState(null);
+
   // Search / filter / sort — all client-side, consistent with this page's
   // existing architecture (full tables already fetched in full via
   // select("*") and kept in sync over realtime, not paginated server-side).
@@ -96,6 +99,7 @@ function AdminDashboard() {
     fetchMovers();
     fetchAssignments();
     fetchJobRequests();
+    fetchStripeBalance();
 
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
 
@@ -291,9 +295,55 @@ function AdminDashboard() {
     if (!window.confirm(`Mark $${payoutAmount.toFixed(2)} as paid out to ${moverName}? This only updates MoveUrBull's internal records — it does not send any money.`)) return;
     const key = `payout-${assignment.id}`;
     setPendingActionKey(key);
-    const { error } = await supabase.from("job_assignments").update({ tracking_status: 'paid_out' }).eq("id", assignment.id);
+    const { error } = await supabase.from("job_assignments").update({
+      tracking_status: 'paid_out',
+      payout_method: 'manual',
+      payout_cents: Math.round(payoutAmount * 100),
+      paid_out_at: new Date().toISOString(),
+    }).eq("id", assignment.id);
     if (error) toast.error("Failed to mark mover paid out.");
     else { toast.success(`Marked ${moverName} as paid.`); fetchAssignments(); }
+    setPendingActionKey(null);
+  };
+
+  // MoveUrBull's Stripe balance (what's available to pay movers with).
+  const fetchStripeBalance = async () => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const res = await fetch("/api/admin/stripe-balance", { headers: { Authorization: `Bearer ${sessionData?.session?.access_token || ""}` } });
+      if (!res.ok) throw new Error(`${res.status}`);
+      setStripeBalance(await res.json());
+    } catch (err) {
+      console.error("Stripe balance unavailable:", err);
+      setStripeBalance({ error: true });
+    }
+  };
+
+  // Sends a mover's pay for one job through Stripe (/api/admin/payout). The
+  // server works out the amount from the job and refuses to pay twice; the
+  // amount shown here is just for the confirm prompt.
+  const payMoverViaStripe = async (assignment, moverName, payoutAmount) => {
+    if (pendingActionKey) return;
+    if (!window.confirm(`Send $${payoutAmount.toFixed(2)} to ${moverName} through Stripe?\n\nThis moves real money from MoveUrBull's Stripe balance to ${moverName}'s Stripe account. Stripe then deposits it in their bank (usually about 2 business days).`)) return;
+    const key = `stripepay-${assignment.id}`;
+    setPendingActionKey(key);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const res = await fetch("/api/admin/payout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData?.session?.access_token || ""}` },
+        body: JSON.stringify({ assignmentId: assignment.id }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success) throw new Error(out.error || `Payout failed (${res.status})`);
+      if (out.warning) toast(out.warning, { duration: 8000 });
+      else toast.success(out.alreadyPaid ? `${moverName} was already paid in Stripe; recorded it.` : `Sent $${(out.amountCents / 100).toFixed(2)} to ${moverName}.`);
+      fetchAssignments();
+      fetchStripeBalance();
+    } catch (err) {
+      console.error("Stripe payout failed:", err);
+      toast.error(err.message || "Payout failed. Nothing was sent.", { duration: 8000 });
+    }
     setPendingActionKey(null);
   };
 
@@ -958,21 +1008,60 @@ function AdminDashboard() {
                           <span className={styles.crewName}>{m?.fullName || "Unknown"}</span>
                           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                             <span className={styles.badge} style={{ color: moverStatus.color, background: moverStatus.bg }}>{moverStatus.text}</span>
-                            {a.tracking_status === 'completed' && (
-                              <button
-                                className={styles.smallBtn}
-                                style={{ background: '#1e7e34', color: '#fff' }}
-                                disabled={pendingActionKey === `payout-${a.id}`}
-                                onClick={() => markMoverPaidOut(a, m?.fullName || "this mover", perMoverPayout)}
-                              >
-                                {pendingActionKey === `payout-${a.id}` ? "…" : "Mark Paid"}
-                              </button>
+                            {a.tracking_status === 'completed' && (m?.stripe_onboarded && m?.stripe_account_id ? (
+                              <>
+                                <button
+                                  className={styles.smallBtn}
+                                  style={{ background: '#1e7e34', color: '#fff' }}
+                                  disabled={!!pendingActionKey}
+                                  onClick={() => payMoverViaStripe(a, m?.fullName || "this mover", perMoverPayout)}
+                                >
+                                  {pendingActionKey === `stripepay-${a.id}` ? "Sending…" : `Pay $${perMoverPayout.toFixed(2)} via Stripe`}
+                                </button>
+                                <button
+                                  className={styles.smallBtn}
+                                  style={{ background: '#e8e8e8', color: '#333' }}
+                                  title="Already paid them another way (cash, Zelle, …)"
+                                  disabled={!!pendingActionKey}
+                                  onClick={() => markMoverPaidOut(a, m?.fullName || "this mover", perMoverPayout)}
+                                >
+                                  {pendingActionKey === `payout-${a.id}` ? "…" : "Paid outside Stripe"}
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <span style={{ fontSize: 11.5, color: '#a9790f', fontWeight: 600 }} title="They connect a bank in the mover app (Connect Bank Account)">No Stripe bank yet</span>
+                                <button
+                                  className={styles.smallBtn}
+                                  style={{ background: '#1e7e34', color: '#fff' }}
+                                  disabled={pendingActionKey === `payout-${a.id}`}
+                                  onClick={() => markMoverPaidOut(a, m?.fullName || "this mover", perMoverPayout)}
+                                >
+                                  {pendingActionKey === `payout-${a.id}` ? "…" : "Mark Paid"}
+                                </button>
+                              </>
+                            ))}
+                            {a.tracking_status === 'paid_out' && a.payout_cents != null && (
+                              <span style={{ fontSize: 12, color: '#555' }}>
+                                ${(a.payout_cents / 100).toFixed(2)} {a.payout_method === 'stripe' ? 'via Stripe' : 'outside Stripe'}
+                              </span>
                             )}
                           </div>
                         </div>
                       );
                     })}
                   </div>
+                )}
+                {jobAssignments.some(a => a.tracking_status === 'completed') && stripeBalance && (
+                  <p style={{ fontSize: 12.5, color: '#555', marginTop: 10, marginBottom: 0 }}>
+                    {stripeBalance.error ? "Couldn't load your Stripe balance." : (
+                      <>
+                        Stripe balance: <strong>${(stripeBalance.availableCents / 100).toFixed(2)}</strong> available
+                        {stripeBalance.pendingCents > 0 ? ` · $${(stripeBalance.pendingCents / 100).toFixed(2)} on its way from customer payments` : ""}
+                        {stripeBalance.mode === 'test' ? " (test mode: not real money)" : ""}
+                      </>
+                    )}
+                  </p>
                 )}
                 {pendingReqs.length > 0 && (
                   <p style={{ fontSize: 12.5, color: '#a9790f', fontWeight: 700, marginTop: 10 }}>{pendingReqs.length} mover request(s) awaiting approval — open Assign Crew to review.</p>

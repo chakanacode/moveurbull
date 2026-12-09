@@ -217,9 +217,17 @@ export default function MoverPage() {
 
   const startStripe = async () => {
     const res = await fetch("/api/stripe/connect", { method: "POST", headers: await authHeaders(), body: "{}" });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (data.url) window.location.href = data.url;
-    else toast.error("Stripe onboarding failed");
+    else toast.error(data.error || "Stripe onboarding failed");
+  };
+
+  // Opens the mover's own Stripe Express dashboard (payouts, bank details).
+  const openStripeDashboard = async () => {
+    const res = await fetch("/api/stripe/dashboard", { method: "POST", headers: await authHeaders(), body: "{}" });
+    const data = await res.json().catch(() => ({}));
+    if (data.url) window.open(data.url, "_blank", "noopener");
+    else toast.error(data.error || "Couldn't open Stripe right now.");
   };
 
   const fetchProfile = async (userId, userEmail) => {
@@ -543,15 +551,18 @@ export default function MoverPage() {
     return dateA - dateB;
   });
 
-  const nextMove = sortedMyJobs.find(assignment => assignment.tracking_status !== "completed");
-  const otherActiveAssignments = sortedMyJobs.filter(assignment => assignment.id !== (nextMove ? nextMove.id : null) && assignment.tracking_status !== "completed");
+  // A move is finished once the mover completes it; "paid_out" (set by the
+  // operator after paying them) is finished too, not a new upcoming move.
+  const isFinished = (assignment) => assignment.tracking_status === "completed" || assignment.tracking_status === "paid_out";
+  const nextMove = sortedMyJobs.find(assignment => !isFinished(assignment));
+  const otherActiveAssignments = sortedMyJobs.filter(assignment => assignment.id !== (nextMove ? nextMove.id : null) && !isFinished(assignment));
   // "In Progress" reuses the tracking_status values the timer already writes
   // (en_route / in_progress) — just surfaced as its own job-board tab now,
   // instead of being lumped into "Scheduled" with not-yet-started moves.
   const scheduledMovesList = otherActiveAssignments.filter(a => !a.tracking_status || a.tracking_status === "assigned");
   const inProgressMovesList = otherActiveAssignments.filter(a => a.tracking_status === "en_route" || a.tracking_status === "in_progress");
-  const completedMovesList = sortedMyJobs.filter(assignment => assignment.tracking_status === "completed");
-  const upcomingAssignmentsCount = sortedMyJobs.filter(a => a.tracking_status !== "completed").length;
+  const completedMovesList = sortedMyJobs.filter(isFinished);
+  const upcomingAssignmentsCount = sortedMyJobs.filter(a => !isFinished(a)).length;
 
   const filterCounts = {
     available: jobs.length,
@@ -910,18 +921,29 @@ export default function MoverPage() {
                           <MoverJobCard
                             key={assignment.id}
                             job={job}
-                            statusLabel="Completed"
+                            statusLabel={assignment.tracking_status === "paid_out" ? "Paid" : "Completed"}
                             statusTone="completed"
                             dimmed
                             showLocationActions={false}
-                            payLabel="Estimated Earnings"
+                            payLabel={assignment.tracking_status === "paid_out" ? "Earnings" : "Estimated Earnings"}
                             hourlyPay={job.mover_pay_per_hour || 20}
                             onOpenMaps={openMaps}
                             onCopyAddress={copyAddress}
                             formatDateTime={formatDateTime}
                             extra={
-                              assignment.started_at && assignment.completed_at ? (
-                                <div className={styles.loggedDuration}>Logged time: {getCompletedDuration(assignment.started_at, assignment.completed_at)}</div>
+                              (assignment.started_at && assignment.completed_at) || assignment.tracking_status === "paid_out" ? (
+                                <>
+                                  {assignment.started_at && assignment.completed_at && (
+                                    <div className={styles.loggedDuration}>Logged time: {getCompletedDuration(assignment.started_at, assignment.completed_at)}</div>
+                                  )}
+                                  {assignment.tracking_status === "paid_out" && (
+                                    <div className={styles.loggedDuration}>
+                                      {assignment.payout_cents != null ? `Paid $${(assignment.payout_cents / 100).toFixed(2)}` : "Paid"}
+                                      {assignment.payout_method === "stripe" ? " to your bank through Stripe" : ""}
+                                      {assignment.paid_out_at ? ` on ${new Date(assignment.paid_out_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}` : ""}
+                                    </div>
+                                  )}
+                                </>
                               ) : null
                             }
                           />
@@ -1048,6 +1070,23 @@ export default function MoverPage() {
                       onChange={(e) => setGraduationYear(e.target.value)}
                     />
                   </div>
+                </div>
+              </div>
+
+              <div className={styles.profileSection}>
+                <h3 className={styles.profileSectionTitle}>Payouts</h3>
+                <div className={styles.availabilityRow}>
+                  <div>
+                    <span className={styles.availabilityRowLabel}>{stripeReady ? "Bank account connected through Stripe" : "Bank account not connected yet"}</span>
+                    <span className={styles.availabilityRowHint}>
+                      {stripeReady
+                        ? "MoveUrBull pays you through Stripe after each completed move. See your payouts or change your bank details in Stripe."
+                        : "Connect a bank account through Stripe so MoveUrBull can pay you."}
+                    </span>
+                  </div>
+                  <button type="button" className={styles.profileSaveButton} style={{ whiteSpace: "nowrap" }} onClick={stripeReady ? openStripeDashboard : startStripe}>
+                    {stripeReady ? "View payouts" : "Connect bank"}
+                  </button>
                 </div>
               </div>
 

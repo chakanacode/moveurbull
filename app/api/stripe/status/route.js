@@ -1,70 +1,42 @@
-import Stripe from "stripe";
-import { createClient } from "@supabase/supabase-js";
-import { getUserFromRequest } from "@/lib/supabaseAdmin";
+import { supabaseAdmin, getUserFromRequest } from "@/lib/supabaseAdmin";
+import { getStripe, isPayoutReady, isMissingAccountError } from "@/lib/stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
-
+// Is the signed-in mover's Stripe account ready to receive payouts? Keeps
+// movers.stripe_onboarded in step with Stripe (both ways: Stripe can also
+// pause an account, e.g. when it needs more information).
 export async function POST(req) {
   try {
-    // The mover is the signed-in user (never an id from the request body).
     const user = await getUserFromRequest(req);
     if (!user) return Response.json({ error: "Please log in again." }, { status: 401 });
-    const userId = user.id;
 
-    // 1. Get mover from DB
-    const { data: mover, error } = await supabase
+    const { data: mover, error } = await supabaseAdmin
       .from("movers")
-      .select("*")
-      .eq("user_id", userId)
-      .single();
-
+      .select("user_id, stripe_account_id, stripe_onboarded")
+      .eq("user_id", user.id)
+      .maybeSingle();
     if (error || !mover) {
-      console.error("MOVER FETCH ERROR:", error);
+      if (error) console.error("STRIPE STATUS mover lookup failed:", error.code, error.message);
       return Response.json({ onboarded: false });
     }
+    if (!mover.stripe_account_id) return Response.json({ onboarded: false });
 
-    if (!mover.stripe_account_id) {
-      return Response.json({ onboarded: false });
+    let ready = false;
+    try {
+      const account = await getStripe().accounts.retrieve(mover.stripe_account_id);
+      ready = isPayoutReady(account);
+    } catch (err) {
+      // An id that doesn't exist for this key (e.g. test account, live key)
+      // just means "not set up yet"; /api/stripe/connect makes a new one.
+      if (!isMissingAccountError(err)) throw err;
     }
 
-    // 2. Get Stripe account
-    const account = await stripe.accounts.retrieve(
-      mover.stripe_account_id
-    );
-
-    console.log("STRIPE ACCOUNT:", {
-      details_submitted: account.details_submitted,
-      charges_enabled: account.charges_enabled,
-      payouts_enabled: account.payouts_enabled,
-    });
-
-    // ✅ CORRECT CHECK (LIVE MODE SAFE)
-    const isComplete =
-  account.details_submitted &&
-  account.charges_enabled &&
-  account.payouts_enabled;
-
-    // 3. Update DB if complete
-    if (isComplete) {
-      await supabase
-        .from("movers")
-        .update({
-          stripe_onboarded: true,
-        })
-        .eq("user_id", userId);
+    if (ready !== Boolean(mover.stripe_onboarded)) {
+      await supabaseAdmin.from("movers").update({ stripe_onboarded: ready }).eq("user_id", user.id);
     }
 
-    return Response.json({
-      onboarded: isComplete,
-    });
-
+    return Response.json({ onboarded: ready });
   } catch (err) {
-    console.error("STRIPE STATUS ERROR:", err);
+    console.error("STRIPE STATUS ERROR:", err?.type || "", err?.code || "", err?.message || err);
     return Response.json({ onboarded: false }, { status: 500 });
   }
 }
