@@ -297,6 +297,40 @@ function AdminDashboard() {
     setPendingActionKey(null);
   };
 
+  // Permanently deletes a job (and its crew assignments, mover requests and
+  // photos) through /api/admin/delete-job, so test bookings can be cleared
+  // out of the revenue/profit totals.
+  const deleteJob = async (job) => {
+    if (pendingActionKey) return;
+    const name = [job.first_name, job.last_name].filter(Boolean).join(' ') || job.customer_name || "this client";
+    const rawDate = job.date || job.move_date;
+    const when = rawDate ? formatDate(rawDate) : "";
+    if (!window.confirm(`Permanently delete ${name}'s move${when ? ` on ${when}` : ""}?\n\nThis removes the job, its crew assignments, mover requests and photos, and it stops counting toward revenue and profit. It can't be undone.`)) return;
+    const key = `delete-${job.id}`;
+    setPendingActionKey(key);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const res = await fetch("/api/admin/delete-job", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData?.session?.access_token || ""}` },
+        body: JSON.stringify({ jobId: job.id }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || `Request failed (${res.status})`);
+      toast.success("Job deleted.");
+      setViewingJob(null);
+      setEditingJob(null);
+      setAssigningJob((cur) => (cur?.id === job.id ? null : cur));
+      fetchJobs();
+      fetchAssignments();
+      fetchJobRequests();
+    } catch (err) {
+      console.error("Delete job failed:", err);
+      toast.error(err.message || "Failed to delete job.");
+    }
+    setPendingActionKey(null);
+  };
+
   // Job status text/color for the HUD — a single linear progression that reuses the
   // existing `status`/`started_at` fields (no schema change needed): scheduled → started
   // → complete (job_ended/completed/move_complete) → paid (status: 'paid', set by
@@ -973,6 +1007,9 @@ function AdminDashboard() {
                   <button className={`${styles.btn} ${styles.btnSuccess}`} disabled={pendingActionKey === `payment-${liveJob.id}`} onClick={() => markPaymentReceived(liveJob.id)}>Mark Payment Received</button>
                 )}
                 <button className={`${styles.btn} ${styles.btnNeutral}`} onClick={() => { setViewingJob(null); openEditModal(liveJob); }}>Edit Job</button>
+                <button className={`${styles.btn} ${styles.btnDanger}`} style={{ marginLeft: 'auto' }} disabled={pendingActionKey === `delete-${liveJob.id}`} onClick={() => deleteJob(liveJob)}>
+                  {pendingActionKey === `delete-${liveJob.id}` ? "Deleting…" : "Delete Job"}
+                </button>
               </div>
             </div>
           </div>
@@ -1060,6 +1097,9 @@ function AdminDashboard() {
               <div style={{ display: "flex", gap: "10px" }}>
                 <button type="submit" className={`${styles.btn} ${styles.btnSuccess}`} style={{ width: 'auto', padding: '10px 18px' }} disabled={savingJob}>{savingJob ? "Saving…" : "Save Changes"}</button>
                 <button type="button" onClick={() => setEditingJob(null)} className={`${styles.btn} ${styles.btnNeutral}`} style={{ width: 'auto', padding: '10px 18px' }}>Cancel</button>
+                <button type="button" onClick={() => deleteJob(editingJob)} className={`${styles.btn} ${styles.btnDanger}`} style={{ width: 'auto', padding: '10px 18px', marginLeft: 'auto' }} disabled={pendingActionKey === `delete-${editingJob.id}`}>
+                  {pendingActionKey === `delete-${editingJob.id}` ? "Deleting…" : "Delete Job"}
+                </button>
               </div>
             </form>
           </div>
