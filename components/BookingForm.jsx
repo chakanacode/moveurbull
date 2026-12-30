@@ -10,6 +10,11 @@ import { PHOTO_BUCKET } from '@/lib/movePhotos';
 import MovePhotosField from './MovePhotosField';
 import styles from './BookingForm.module.css';
 
+// Public browser key for Google Maps address suggestions. NEXT_PUBLIC_ vars
+// are baked in at build time: if it's missing in Vercel, this is undefined
+// and the form uses plain address boxes (see mapsFailed below).
+const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
 // Booking "station" layout (desktop): mascots stand on one continuous
 // gold platform on either side of the cream
 // configuration panel (movers, hours, live estimate) resting on it between
@@ -89,6 +94,24 @@ export default function BookingForm({ onSuccess, initialMovers = null, initialHo
   const [photos, setPhotos] = useState([]);
   const [submitStage, setSubmitStage] = useState("");
   const [showAddress2, setShowAddress2] = useState(false);
+
+  // Address suggestions come from Google Maps. If Google can't be used (key
+  // missing from the build, or Google rejects it: invalid key, billing,
+  // referrer, ...), Google disables the address box and fills it with "!"
+  // icons, which blocks booking. So fall back to plain text boxes: people
+  // can always type an address and book, just without suggestions.
+  const [mapsFailed, setMapsFailed] = useState(!GOOGLE_MAPS_KEY);
+  useEffect(() => {
+    if (!GOOGLE_MAPS_KEY) return undefined;
+    const previous = window.gm_authFailure;
+    // Google calls this global when it rejects the key.
+    window.gm_authFailure = () => {
+      console.error("Google Maps rejected the API key; using plain address boxes.");
+      setMapsFailed(true);
+      if (typeof previous === "function") previous();
+    };
+    return () => { window.gm_authFailure = previous; };
+  }, []);
   const [form, setForm] = useState({
     firstName: "", lastName: "", phone: "", email: "",
     address: "", address2: "", date: "", time: "", notes: ""
@@ -252,11 +275,13 @@ export default function BookingForm({ onSuccess, initialMovers = null, initialHo
           the apiKey-less form, which skips their own script load) — each
           instance loading its own script independently raced and caused
           Google to report a duplicate-load error for one of them. */}
-      <Script
-        id="google-maps-script"
-        src={`https://maps.googleapis.com/maps/api/js?libraries=places&key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`}
-        strategy="afterInteractive"
-      />
+      {GOOGLE_MAPS_KEY && !mapsFailed && (
+        <Script
+          id="google-maps-script"
+          src={`https://maps.googleapis.com/maps/api/js?libraries=places&key=${GOOGLE_MAPS_KEY}`}
+          strategy="afterInteractive"
+        />
+      )}
 
       {/* Station: bull | configuration panel | bull, all standing on one
           gold platform; details continue under the platform. */}
@@ -362,12 +387,19 @@ export default function BookingForm({ onSuccess, initialMovers = null, initialHo
             <div className={`${styles.field} ${styles.full} ${styles.addrField}`}>
               <span className={styles.fieldLabel}>Moving address</span>
               <div className={styles.addressRow}>
-                <Autocomplete
-                  onPlaceSelected={(place) => { if (place?.formatted_address) setForm({ ...form, address: place.formatted_address }); }}
-                  options={{ types: ["address"], componentRestrictions: { country: "us" } }}
-                  placeholder="Address" className={styles.input} defaultValue={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                />
+                {mapsFailed ? (
+                  <input
+                    placeholder="Address" className={styles.input} autoComplete="street-address"
+                    value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  />
+                ) : (
+                  <Autocomplete
+                    onPlaceSelected={(place) => { if (place?.formatted_address) setForm({ ...form, address: place.formatted_address }); }}
+                    options={{ types: ["address"], componentRestrictions: { country: "us" } }}
+                    placeholder="Address" className={styles.input} defaultValue={form.address}
+                    onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  />
+                )}
                 <button
                   type="button"
                   className={styles.addBtn}
@@ -383,12 +415,19 @@ export default function BookingForm({ onSuccess, initialMovers = null, initialHo
             {showAddress2 && (
               <div className={`${styles.field} ${styles.full} ${styles.addrField}`}>
                 <span className={styles.fieldLabel}>Second location (optional)</span>
-                <Autocomplete
-                  onPlaceSelected={(place) => { if (place?.formatted_address) setForm({ ...form, address2: place.formatted_address }); }}
-                  options={{ types: ["address"], componentRestrictions: { country: "us" } }}
-                  placeholder="Second Location (optional)" className={styles.input} defaultValue={form.address2}
-                  onChange={(e) => setForm({ ...form, address2: e.target.value })}
-                />
+                {mapsFailed ? (
+                  <input
+                    placeholder="Second Location (optional)" className={styles.input} autoComplete="off"
+                    value={form.address2} onChange={(e) => setForm({ ...form, address2: e.target.value })}
+                  />
+                ) : (
+                  <Autocomplete
+                    onPlaceSelected={(place) => { if (place?.formatted_address) setForm({ ...form, address2: place.formatted_address }); }}
+                    options={{ types: ["address"], componentRestrictions: { country: "us" } }}
+                    placeholder="Second Location (optional)" className={styles.input} defaultValue={form.address2}
+                    onChange={(e) => setForm({ ...form, address2: e.target.value })}
+                  />
+                )}
               </div>
             )}
 
