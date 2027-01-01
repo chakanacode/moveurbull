@@ -170,6 +170,7 @@ export default function MoverApplicationsTab({ movers, onChanged }) {
       if (!res.ok) toast.error(data.error || "Couldn't update the application.");
       else {
         toast.success(decision === "approved" ? `${name} approved — welcome to the herd!` : decision === "rejected" ? `${name} marked as not approved.` : `${name} moved back to review.`);
+        if (data.emailSent === false) toast.error(`${name} is approved, but the approval email didn't send. Please let them know yourself.`, { duration: 10000 });
         await onChanged?.();
       }
     } catch {

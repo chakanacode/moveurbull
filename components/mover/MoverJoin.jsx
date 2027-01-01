@@ -429,10 +429,10 @@ export function ApplicationStatusScreen({ status, firstName, reviewNote, onResub
           </>
         ) : (
           <>
-            <h1 className={styles.cardTitle}>You&apos;re in the chute{firstName ? `, ${firstName}` : ""}!</h1>
+            <h1 className={styles.cardTitle}>Welcome to MoveUrBull{firstName ? `, ${firstName}` : ""}!</h1>
             <p className={styles.statusText}>
               Your application has been submitted and is waiting for review by the MoveUrBull team.
-              Once you&apos;re approved, this page unlocks your mover dashboard automatically — just log back in.
+              Once you&apos;re approved, this page unlocks your mover dashboard automatically — we will email you once you are approved.
             </p>
             <p className={styles.statusText}>Questions? Call (813) 608-0788 or email Moveurbull@gmail.com.</p>
             <div className={styles.formActions}>
