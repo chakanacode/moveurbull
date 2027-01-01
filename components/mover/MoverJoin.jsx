@@ -9,7 +9,6 @@ import { supabase } from "@/lib/supabase";
 import {
   WEEK_DAYS,
   MOVING_EXPERIENCE_OPTIONS,
-  SKILL_OPTIONS,
   US_STATES,
   MIN_PASSWORD_LENGTH,
   formatPhone,
@@ -234,11 +233,9 @@ const EMPTY_PROFILE = {
   state: "FL",
   zip: "",
   movingExperience: "",
-  workExperience: "",
   availableDays: [],
   hasTransportation: null,
   transportationDetails: "",
-  skills: [],
   emergencyName: "",
   emergencyPhone: "",
   hasDriversLicense: null,
@@ -370,20 +367,6 @@ export function MoverOnboarding({ firstName, resubmitting, reviewNote, onSubmitt
               {MOVING_EXPERIENCE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </Field>
-          <Field id="workExperience" label="Previous work experience" error={errors.workExperience} hint="Recent jobs, roles and anything physical or customer-facing">
-            <textarea {...inputProps("workExperience", errors.workExperience)} rows={4} maxLength={2000} value={form.workExperience} onChange={set("workExperience")} />
-          </Field>
-          <div className={styles.field}>
-            <span className={styles.label} id="skills-label">Moving-related skills</span>
-            <div className={styles.chips} role="group" aria-labelledby="skills-label" data-invalid={errors.skills ? "true" : undefined}>
-              {SKILL_OPTIONS.map((s) => (
-                <button key={s} type="button" aria-pressed={form.skills.includes(s)} className={`${styles.chip} ${form.skills.includes(s) ? styles.chipOn : ""}`} onClick={() => toggleIn("skills", s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-            {errors.skills && <p className={styles.fieldError} role="alert">{errors.skills}</p>}
-          </div>
         </fieldset>
 
         <fieldset className={styles.section}>

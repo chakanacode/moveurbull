@@ -74,12 +74,17 @@ function ApplicationCard({ mover, onDecide, busyKey }) {
             {[mover.emergency_contact_name, mover.emergency_contact_phone].filter(Boolean).join(" · ")}
           </Detail>
           <Detail label="Submitted">{fmtDate(mover.onboarding_completed_at)}</Detail>
-          <div className={styles.wide}>
-            <Detail label="Skills">{(mover.skills || []).join(", ")}</Detail>
-          </div>
-          <div className={styles.wide}>
-            <Detail label="Previous work experience">{mover.previous_work_experience}</Detail>
-          </div>
+          {/* No longer asked for (Jan 2027); shown only for older applications that have them. */}
+          {mover.skills?.length > 0 && (
+            <div className={styles.wide}>
+              <Detail label="Skills">{mover.skills.join(", ")}</Detail>
+            </div>
+          )}
+          {mover.previous_work_experience && (
+            <div className={styles.wide}>
+              <Detail label="Previous work experience">{mover.previous_work_experience}</Detail>
+            </div>
+          )}
           <div className={styles.wide}>
             <Detail label="Licenses / ID">{mover.licenses_and_id}</Detail>
           </div>
