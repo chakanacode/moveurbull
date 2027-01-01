@@ -64,13 +64,15 @@ function ApplicationCard({ mover, onDecide, busyKey }) {
           <Detail label="Date of birth">{fmtDate(mover.date_of_birth)}</Detail>
           <Detail label="Home address">{mover.home_address}</Detail>
           <Detail label="Moving experience">{movingExperienceLabel(mover.moving_experience)}</Detail>
-          <Detail label="Available days">{(mover.available_days || []).join(", ")}</Detail>
           <Detail label="Transportation">
             {yesNo(mover.has_transportation)}
             {mover.transportation_details ? ` — ${mover.transportation_details}` : ""}
           </Detail>
           <Detail label="Submitted">{fmtDate(mover.onboarding_completed_at)}</Detail>
           {/* No longer asked for (Jan 2027); shown only for older applications that have them. */}
+          {mover.available_days?.length > 0 && (
+            <Detail label="Available days">{mover.available_days.join(", ")}</Detail>
+          )}
           {mover.has_drivers_license != null && (
             <Detail label="Driver's license">{yesNo(mover.has_drivers_license)}</Detail>
           )}

@@ -7,7 +7,6 @@ import Image from "next/image";
 import { toast } from "react-hot-toast";
 import { supabase } from "@/lib/supabase";
 import {
-  WEEK_DAYS,
   MOVING_EXPERIENCE_OPTIONS,
   US_STATES,
   MIN_PASSWORD_LENGTH,
@@ -162,7 +161,7 @@ export function BecomeABullAuth({ onAuthenticated }) {
           <form onSubmit={register} noValidate>
             <StepTrack current={0} />
             <h2 className={styles.cardTitle}>Create your account</h2>
-            <p className={styles.cardSub}>Takes about a minute. You&apos;ll add your experience and availability next.</p>
+            <p className={styles.cardSub}>Takes about a minute. You&apos;ll add your address and experience next.</p>
 
             {formError && <div className={styles.alertError} role="alert">{formError}</div>}
 
@@ -233,7 +232,6 @@ const EMPTY_PROFILE = {
   state: "FL",
   zip: "",
   movingExperience: "",
-  availableDays: [],
   hasTransportation: null,
   certify: false,
 };
@@ -269,8 +267,6 @@ export function MoverOnboarding({ firstName, resubmitting, reviewNote, onSubmitt
     if (formError) setFormError("");
   };
   const set = (key) => (e) => update(key, e.target.value);
-  const toggleIn = (key, item) =>
-    update(key, form[key].includes(item) ? form[key].filter((x) => x !== item) : [...form[key], item]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -365,18 +361,7 @@ export function MoverOnboarding({ firstName, resubmitting, reviewNote, onSubmitt
         </fieldset>
 
         <fieldset className={styles.section}>
-          <legend className={styles.sectionTitle}>Availability &amp; transportation</legend>
-          <div className={styles.field}>
-            <span className={styles.label} id="days-label">Days you can work</span>
-            <div className={styles.chips} role="group" aria-labelledby="days-label" data-invalid={errors.availableDays ? "true" : undefined}>
-              {WEEK_DAYS.map((d) => (
-                <button key={d} type="button" aria-pressed={form.availableDays.includes(d)} className={`${styles.chip} ${styles.dayChip} ${form.availableDays.includes(d) ? styles.chipOn : ""}`} onClick={() => toggleIn("availableDays", d)}>
-                  {d}
-                </button>
-              ))}
-            </div>
-            {errors.availableDays && <p className={styles.fieldError} role="alert">{errors.availableDays}</p>}
-          </div>
+          <legend className={styles.sectionTitle}>Transportation</legend>
           <div className={styles.field}>
             <span className={styles.label} id="hasTransportation-label">Do you have reliable transportation to job sites?</span>
             <YesNo id="hasTransportation" value={form.hasTransportation} onChange={(v) => update("hasTransportation", v)} error={errors.hasTransportation} />
