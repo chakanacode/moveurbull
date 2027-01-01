@@ -69,12 +69,16 @@ function ApplicationCard({ mover, onDecide, busyKey }) {
             {yesNo(mover.has_transportation)}
             {mover.transportation_details ? ` — ${mover.transportation_details}` : ""}
           </Detail>
-          <Detail label="Driver's license">{yesNo(mover.has_drivers_license)}</Detail>
-          <Detail label="Emergency contact">
-            {[mover.emergency_contact_name, mover.emergency_contact_phone].filter(Boolean).join(" · ")}
-          </Detail>
           <Detail label="Submitted">{fmtDate(mover.onboarding_completed_at)}</Detail>
           {/* No longer asked for (Jan 2027); shown only for older applications that have them. */}
+          {mover.has_drivers_license != null && (
+            <Detail label="Driver's license">{yesNo(mover.has_drivers_license)}</Detail>
+          )}
+          {(mover.emergency_contact_name || mover.emergency_contact_phone) && (
+            <Detail label="Emergency contact">
+              {[mover.emergency_contact_name, mover.emergency_contact_phone].filter(Boolean).join(" · ")}
+            </Detail>
+          )}
           {mover.skills?.length > 0 && (
             <div className={styles.wide}>
               <Detail label="Skills">{mover.skills.join(", ")}</Detail>
@@ -85,9 +89,11 @@ function ApplicationCard({ mover, onDecide, busyKey }) {
               <Detail label="Previous work experience">{mover.previous_work_experience}</Detail>
             </div>
           )}
-          <div className={styles.wide}>
-            <Detail label="Licenses / ID">{mover.licenses_and_id}</Detail>
-          </div>
+          {mover.licenses_and_id && (
+            <div className={styles.wide}>
+              <Detail label="Licenses / ID">{mover.licenses_and_id}</Detail>
+            </div>
+          )}
         </div>
       ) : (
         <p className={styles.incomplete}>This applicant created an account but hasn&apos;t finished their profile yet.</p>

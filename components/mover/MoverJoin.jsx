@@ -235,11 +235,6 @@ const EMPTY_PROFILE = {
   movingExperience: "",
   availableDays: [],
   hasTransportation: null,
-  transportationDetails: "",
-  emergencyName: "",
-  emergencyPhone: "",
-  hasDriversLicense: null,
-  licensesAndId: "",
   certify: false,
 };
 
@@ -387,35 +382,15 @@ export function MoverOnboarding({ firstName, resubmitting, reviewNote, onSubmitt
             <YesNo id="hasTransportation" value={form.hasTransportation} onChange={(v) => update("hasTransportation", v)} error={errors.hasTransportation} />
             {errors.hasTransportation && <p className={styles.fieldError} role="alert">{errors.hasTransportation}</p>}
           </div>
-          <Field id="transportationDetails" label="Transportation details (optional)" hint="e.g. own car, pickup truck, public transit">
-            <input {...inputProps("transportationDetails")} maxLength={200} value={form.transportationDetails} onChange={set("transportationDetails")} />
-          </Field>
         </fieldset>
 
-        <fieldset className={styles.section}>
-          <legend className={styles.sectionTitle}>Safety, licenses &amp; ID</legend>
-          <div className={styles.row2}>
-            <Field id="emergencyName" label="Emergency contact name" error={errors.emergencyName}>
-              <input {...inputProps("emergencyName", errors.emergencyName)} value={form.emergencyName} onChange={set("emergencyName")} />
-            </Field>
-            <Field id="emergencyPhone" label="Emergency contact phone" error={errors.emergencyPhone}>
-              <input {...inputProps("emergencyPhone", errors.emergencyPhone)} type="tel" inputMode="tel" placeholder="(813) 555-0123" maxLength={14} value={form.emergencyPhone} onChange={(e) => update("emergencyPhone", formatPhone(e.target.value))} />
-            </Field>
-          </div>
-          <div className={styles.field}>
-            <span className={styles.label} id="hasDriversLicense-label">Do you have a valid driver&apos;s license?</span>
-            <YesNo id="hasDriversLicense" value={form.hasDriversLicense} onChange={(v) => update("hasDriversLicense", v)} error={errors.hasDriversLicense} />
-            {errors.hasDriversLicense && <p className={styles.fieldError} role="alert">{errors.hasDriversLicense}</p>}
-          </div>
-          <Field id="licensesAndId" label="Other licenses, certifications or ID (optional)" error={errors.licensesAndId} hint="e.g. CDL, forklift certification, state ID. Please don't enter ID numbers — we'll verify documents during review.">
-            <textarea {...inputProps("licensesAndId", errors.licensesAndId)} rows={2} maxLength={500} value={form.licensesAndId} onChange={set("licensesAndId")} />
-          </Field>
+        <div className={styles.section}>
           <label className={`${styles.certify} ${errors.certify ? styles.certifyInvalid : ""}`}>
             <input type="checkbox" checked={form.certify} onChange={(e) => update("certify", e.target.checked)} aria-invalid={errors.certify ? true : undefined} />
             <span>I confirm this information is accurate and understand MoveUrBull reviews every application before approval.</span>
           </label>
           {errors.certify && <p className={styles.fieldError} role="alert">{errors.certify}</p>}
-        </fieldset>
+        </div>
 
         <div className={styles.formActions}>
           <button type="button" className={styles.ghostBtn} onClick={onLogout}>Log out</button>
